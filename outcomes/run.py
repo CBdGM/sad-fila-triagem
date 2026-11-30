@@ -78,11 +78,15 @@ def collect_outcomes(s, repo, repo_cfg, data_dir, *, max_items=None, batch_size=
 
 
 def phase0_summary(outcomes):
-    """Totais por classe e % sem ação entre no_action e action (o portão da Fase 0)."""
+    """Totais por classe, % sem ação e % de motivo identificável (o portão e a qualidade da Fase 0)."""
     counts = Counter(o["label"] for o in outcomes)
     decided = counts["no_action"] + counts["action"]
     pct = 100 * counts["no_action"] / decided if decided else None
     reasons = Counter(o["reason"] for o in outcomes if o["label"] == "no_action")
+    identifiable = sum(n for reason, n in reasons.items() if reason in rules.IDENTIFIABLE_REASONS)
     excluded = Counter(o["exclusion_reason"] for o in outcomes if o["label"] == "excluded")
     return {"no_action": counts["no_action"], "action": counts["action"], "excluded": counts["excluded"],
-            "pct_no_action": pct, "reasons": dict(reasons), "exclusions": dict(excluded)}
+            "pct_no_action": pct, "reasons": dict(reasons),
+            "identifiable": identifiable,
+            "identifiable_pct": 100 * identifiable / counts["no_action"] if counts["no_action"] else None,
+            "exclusions": dict(excluded)}
