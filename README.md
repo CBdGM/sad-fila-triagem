@@ -68,8 +68,11 @@ gabarito (`outcomes/rules.py`, versão `gab-1`) e acrescenta a linha em
 .venv/bin/python -m outcomes --max 200               # no máximo 200 desfechos por repositório
 ```
 
-O resumo final mostra quantas issues são sem ação, com ação e fora da conta, e a porcentagem "sem
-ação" usada no portão da Fase 0 (≥ 15%). As regras de `gab-1` são as da proposta:
+O resumo final mostra quantas issues são sem ação, com ação e fora da conta, a porcentagem "sem
+ação" usada no portão da Fase 0 (≥ 15%) e a porcentagem "motivo identificável" entre as sem ação
+(`reason` em `duplicate`, `needs_info`, `usage_question` ou `out_of_scope`; o resto é `other`).
+Para auditar o gabarito já gravado sem chamar a API: `.venv/bin/python -m outcomes --audit` (a
+amostra de `other` sai com `--sample N`). As regras de `gab-1` são as da proposta:
 
 | Ordem | Regra | Classe |
 |---|---|---|
