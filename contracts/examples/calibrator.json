@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "version": "cal-1",
+  "repo": "microsoft/vscode",
+  "trained_at": "2026-12-03T14:00:00Z",
+  "features": [
+    "is_defect",
+    "actionable",
+    "enough_info",
+    "usage_question",
+    "severity_expected"
+  ],
+  "scaler": {
+    "mean": [
+      0.82,
+      0.71,
+      0.74,
+      0.04,
+      1.31
+    ],
+    "scale": [
+      0.19,
+      0.17,
+      0.21,
+      0.05,
+      0.42
+    ]
+  },
+  "coef": [
+    -0.31,
+    -1.12,
+    -0.44,
+    0.27,
+    0.05
+  ],
+  "intercept": 0.58,
+  "recalibration": {
+    "method": "platt",
+    "slope": 0.82,
+    "intercept": -0.41,
+    "n": 979,
+    "applied": true,
+    "note": ""
+  },
+  "cuts": {
+    "attention_max": 0.21,
+    "no_action_min": 0.88
+  },
+  "target_precision": 0.9,
+  "confidence": 0.95,
+  "data": {
+    "rules_version": "gab-1",
+    "questions": "q1",
+    "cleaning": "clean-1",
+    "model": "jev-1.14.0",
+    "window_start": "2026-06-03T00:00:00Z",
+    "n_train": 3500,
+    "n_calibration": 1167,
+    "n_test": 1167,
+    "train_period": [
+      "2016-01-04",
+      "2026-08-10"
+    ],
+    "calibration_period": [
+      "2026-08-10",
+      "2026-09-30"
+    ],
+    "test_period": [
+      "2026-09-30",
+      "2026-11-20"
+    ]
+  },
+  "metrics": {
+    "auc": 0.81,
+    "precision_no_action": 0.91,
+    "recall_no_action": 0.34,
+    "coverage": 0.41,
+    "brier": 0.19,
+    "brier_before_recalibration": 0.22
+  }
+}

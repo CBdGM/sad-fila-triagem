@@ -16,6 +16,7 @@ class Example:
     answers: dict
     y: int
     author_association: str = "NONE"
+    closed_at: str = ""
 
     @property
     def external(self):
@@ -48,7 +49,7 @@ def load_repo(data_dir, repo):
             continue
         seen.add(n)
         out.append(Example(repo, n, i["created_at"], p["input_text"], p["answers"], int(o["label"] == "no_action"),
-                           i.get("author_association", "NONE")))
+                           i.get("author_association", "NONE"), i.get("closed_at") or ""))
     return out
 
 

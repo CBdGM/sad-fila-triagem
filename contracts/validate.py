@@ -5,7 +5,7 @@ Uso:
     python contracts/validate.py <contrato> <arquivo>  # ex.: queue public/queue.json
 
 <contrato> é o nome do schema sem ".schema.json": repos, state, issue, prediction, outcome,
-queue, metrics. Arquivos .jsonl são validados linha a linha; .yaml/.yml são lidos como YAML.
+queue, metrics, calibrator. Arquivos .jsonl são validados linha a linha; .yaml/.yml são lidos como YAML.
 Sai com código 1 se algum arquivo for inválido.
 """
 import json
@@ -24,6 +24,7 @@ EXAMPLES = {  # contrato -> exemplo
     "outcome": "outcomes.jsonl",
     "queue": "queue.json",
     "metrics": "metrics.json",
+    "calibrator": "calibrator.json",
 }
 
 

@@ -21,6 +21,8 @@ evaluator/      chamada A do Jev sobre as issues (python -m evaluator)
 publisher/      monta queue.json e metrics.json para o site (python -m publisher)
 audit/          auditoria diária do branch data (python -m audit)
 baselines/      baselines da Fase 1: heurística e TF-IDF contra o Jev (python -m baselines)
+calibrator/     calibrador: P(sem ação), faixa e motivo (python -m calibrator)
+calibrators/    modelos treinados do calibrador, um JSON por repositório
 docs/resultados/ relatórios gerados (baselines)
 contracts/      formato de cada arquivo trocado entre as equipes (JSON Schema + exemplos)
 openspec/       requisitos e mudanças no formato do OpenSpec
@@ -188,6 +190,31 @@ precisão ≥ 90% escolhido no treino. Também mede só issues de autores de for
 ```
 
 Resultados em [`docs/resultados/`](docs/resultados/) (Markdown e JSON no formato do `metrics.schema.json`).
+
+## Calibrador
+
+`python -m calibrator` treina, por repositório principal, a regressão logística da proposta sobre as
+respostas do Jev (chamada A) e grava `calibrators/<owner__nome>.json` (contrato `calibrator.schema.json`).
+
+- **Sem vazamento:** só fechamentos `no_action`/`action` dos últimos 6 meses; 60% mais antigas para treino,
+  20% seguintes para a recalibração e os cortes, 20% mais recentes para o teste.
+- **Cortes das faixas:** "provavelmente sem ação" a partir do menor P em que o limite inferior de Wilson
+  (95%) da precisão é ≥ 90%; "atenção primeiro" com a mesma regra para "com ação". Faixa sem corte possível
+  fica vazia, e as issues ficam em revisão humana.
+- **Recalibração (Platt):** corrige probabilidades exageradas quando a taxa de "sem ação" muda com o tempo.
+  Aprendida na metade mais antiga da calibração e só usada se melhora o Brier na outra metade, com ao menos
+  100 issues; senão, fica de fora e o artefato registra o motivo.
+- **Motivo:** a pergunta ligada a motivo que mais pesou a favor de "sem ação", desde que a resposta do Jev
+  aponte para ele; a evidência mostra a probabilidade do Jev.
+- **Artefato seguro:** JSON validado ao gravar e ao carregar, sem `pickle`; a previsão é calculada direto
+  dele (`calibrator.model.explain`), no formato dos itens do `queue.json`.
+- `--features jev+texto` soma sinais simples do texto (desligado por padrão).
+
+```bash
+.venv/bin/python -m calibrator --data-dir ../sad-fila-data/data
+```
+
+Relatório e métricas (formato do `metrics.schema.json`) em `docs/resultados/calibrador-<data>.*`.
 
 ## Como trabalhamos (OpenSpec)
 

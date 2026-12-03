@@ -1,0 +1,81 @@
+{
+ "schema_version": 1,
+ "version": "cal-1",
+ "repo": "godotengine/godot",
+ "trained_at": "2026-12-03T14:01:47Z",
+ "features": [
+  "is_defect",
+  "actionable",
+  "enough_info",
+  "usage_question",
+  "severity_expected"
+ ],
+ "scaler": {
+  "mean": [
+   0.8722396416573386,
+   0.6298544232922735,
+   0.7773460246360572,
+   0.04702127659574514,
+   1.4123852183650647
+  ],
+  "scale": [
+   0.15189995203231346,
+   0.17279106957084248,
+   0.20115904377892346,
+   0.06517679115281207,
+   0.7913551812804411
+  ]
+ },
+ "coef": [
+  -0.3979594011695249,
+  -0.7665028022568375,
+  0.22264047859145208,
+  0.9001492867265215,
+  0.10915104527630748
+ ],
+ "intercept": -0.4111527524832996,
+ "recalibration": {
+  "method": "platt",
+  "slope": 1.0,
+  "intercept": 0.0,
+  "n": 149,
+  "applied": false,
+  "note": "não melhorou o Brier na validação (0.238 contra 0.233 sem ela); não aplicada"
+ },
+ "cuts": {
+  "attention_max": 0.0,
+  "no_action_min": 1.0
+ },
+ "target_precision": 0.9,
+ "confidence": 0.95,
+ "data": {
+  "rules_version": "gab-1",
+  "questions": "q1",
+  "cleaning": "clean-1",
+  "model": "jev-1.14.0",
+  "window_start": "2026-06-03T10:59:57Z",
+  "n_train": 893,
+  "n_calibration": 298,
+  "n_test": 297,
+  "train_period": [
+   "2018-04-08",
+   "2026-08-01"
+  ],
+  "calibration_period": [
+   "2026-08-01",
+   "2026-09-26"
+  ],
+  "test_period": [
+   "2026-09-26",
+   "2026-11-21"
+  ]
+ },
+ "metrics": {
+  "auc": 0.612687572143132,
+  "precision_no_action": null,
+  "recall_no_action": 0.0,
+  "coverage": 0.0,
+  "brier": 0.22252407023149337,
+  "brier_before_recalibration": 0.22252407023149337
+ }
+}
