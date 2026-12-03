@@ -129,3 +129,11 @@ O contrato de issue SHALL aceitar o campo opcional `gone_at` (data UTC) para iss
 #### Scenario: Issue marcada
 - **WHEN** uma linha de `issues.jsonl` tem `gone_at`
 - **THEN** ela passa no `issue.schema.json`
+
+### Requirement: Contrato do artefato do calibrador
+
+O contrato `calibrator.schema.json` SHALL definir o artefato do calibrador: versão, repositório, variáveis, padronização, coeficientes, cortes, precisão-alvo, versões dos dados usados e métricas, sem campos extras.
+
+#### Scenario: Exemplo válido
+- **WHEN** o validador roda sobre `contracts/examples/calibrator.json`
+- **THEN** o exemplo passa no contrato
