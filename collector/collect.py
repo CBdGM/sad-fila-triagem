@@ -18,6 +18,7 @@ class Changes:
     edited: list = field(default_factory=list)   # título ou corpo mudou
     closed: list = field(default_factory=list)   # fecharam (ou já vieram fechadas na primeira vez)
     gone: list = field(default_factory=list)     # saíram do repositório (transferidas, apagadas)
+    ignored_old: int = 0                         # fechadas antes da janela, nunca vistas: ignoradas
 
     def as_dict(self):
         return {"new": sorted(self.new), "edited": sorted(self.edited), "closed": sorted(self.closed),
@@ -168,16 +169,22 @@ def collect_repo(s, repo, cfg, data_dir, *, now=None, done_at=None, progress=Non
     started = now or datetime.now(timezone.utc)
     seen_at = utc(started)
 
+    fr = cfg["first_run"]
     if state is None or state.get("cursor_since") is None:
-        fr = cfg["first_run"]
         items = first_run_items(s, repo, fr["open_max"], fr["closed_months"], started, progress, **kw)
     else:
         items = incremental_items(s, repo, state["cursor_since"], progress, **kw)
 
+    # A janela da primeira coleta vale também aqui para fechadas que nunca vimos: uma atualização em
+    # massa de issues antigas (ex.: label nova) não deve trazer anos de histórico fora da janela.
+    window_start = utc(months_ago(started, fr["closed_months"]))
     changes = Changes()
     for it in items:
         number = it["number"]
         old = issues.get(number)
+        if old is None and it["state"] == "closed" and (it.get("closed_at") or "") < window_start:
+            changes.ignored_old += 1
+            continue
         rec = to_record(repo, it, old["first_seen_at"] if old else seen_at)
         if old is None:
             changes.new.append(number)

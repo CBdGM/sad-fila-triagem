@@ -38,7 +38,10 @@ Baixa as issues dos repositórios habilitados em `repos.yaml` e grava, por repos
 
 - **Primeira execução** (sem `state.json`): as `first_run.open_max` abertas mais recentes e as
   fechadas dos últimos `first_run.closed_months` meses.
-- **Seguintes:** só as issues atualizadas desde o cursor (novas, editadas e fechadas).
+- **Seguintes:** só as issues atualizadas desde o cursor (novas, editadas e fechadas). Uma fechada
+  que o coletor nunca viu e que fechou antes da janela de `closed_months` é ignorada: assim, uma
+  atualização em massa de issues antigas (como uma label nova aplicada pelo projeto) não traz anos
+  de histórico. Abertas e issues já conhecidas sempre entram.
 - Pull requests ficam de fora. Os arquivos são validados pelos contratos antes de gravar, e o
   cursor só avança se tudo der certo; rodar de novo não duplica nada.
 
@@ -214,6 +217,13 @@ Veja [contracts/README.md](contracts/README.md). Para validar:
 python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
 .venv/bin/python contracts/validate.py
 ```
+
+## Privacidade
+
+O texto (título e corpo) de cada issue avaliada é enviado à TypeSafe, a empresa do Jev, pela API
+`/v1/systemone`. Por isso o projeto observa **só repositórios públicos**, cujas issues já são abertas a
+qualquer pessoa, e não envia comentários, nomes de autores nem dados de contas. Credenciais coladas por
+engano no texto das issues são trocadas por `[REDACTED]` antes de gravar (veja "Avaliador (Jev)").
 
 ## Segredos
 
