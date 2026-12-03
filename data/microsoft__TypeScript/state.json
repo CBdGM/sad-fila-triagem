@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "repo": "microsoft/TypeScript",
-  "cursor_since": "2026-12-02T06:32:48Z",
-  "last_success_at": "2026-12-02T06:32:52Z",
+  "cursor_since": "2026-12-03T10:59:48Z",
+  "last_success_at": "2026-12-03T10:59:52Z",
   "versions": {
     "model": "jev-1.14.0",
     "questions": "q1",
