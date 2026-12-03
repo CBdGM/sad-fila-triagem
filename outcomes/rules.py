@@ -12,6 +12,8 @@ gab-1 (proposta SAD v3), nesta ordem:
 
 RULES_VERSION = "gab-1"
 REASON_PRIORITY = ("duplicate", "needs_info", "usage_question", "out_of_scope", "other")
+# Motivos "identificáveis" (os que a fila consegue exibir): todos menos o catch-all "other".
+IDENTIFIABLE_REASONS = ("duplicate", "needs_info", "usage_question", "out_of_scope")
 
 
 def _norm(names):

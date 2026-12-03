@@ -123,3 +123,16 @@ def test_resumo_da_fase_0():
     assert (s["no_action"], s["action"], s["excluded"]) == (3, 7, 5)
     assert s["pct_no_action"] == 30.0
     assert s["reasons"] == {"duplicate": 3} and s["exclusions"] == {"stale_bot": 5}
+
+
+def test_resumo_inclui_motivo_identificavel():
+    rows = [{"label": "no_action", "reason": "duplicate", "exclusion_reason": None}] * 2 + \
+           [{"label": "no_action", "reason": "other", "exclusion_reason": None}] * 3 + \
+           [{"label": "action", "reason": None, "exclusion_reason": None}] * 5
+    s = phase0_summary(rows)
+    assert (s["no_action"], s["identifiable"], s["identifiable_pct"]) == (5, 2, 40.0)
+
+
+def test_resumo_sem_no_action_tem_pct_nulo():
+    s = phase0_summary([{"label": "action", "reason": None, "exclusion_reason": None}])
+    assert s["identifiable"] == 0 and s["identifiable_pct"] is None
