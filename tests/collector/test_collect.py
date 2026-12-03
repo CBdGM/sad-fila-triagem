@@ -182,3 +182,28 @@ def test_conferencia_em_lotes(tmp_path, cfg, monkeypatch):
     s = FakeSession(Repo(), gone={4})
     ch = collect_repo(s, "o/r", cfg, tmp_path, now=LATER, done_at=lambda: LATER)
     assert ch.gone == [4] and s.graphql_calls == 3
+
+
+def test_incremental_ignora_fechada_antiga_nunca_vista(tmp_path, cfg, capsys):
+    # janela de 1 mês (cfg): LATER = 22/11 → só fechadas a partir de 22/10 entram se forem novas
+    run(tmp_path, Repo(open_items=[issue(1)]), cfg)
+    known_old = to_record("o/r", issue(2, state="closed", created="2023-01-01T00:00:00Z",
+                                       closed="2024-01-10T00:00:00Z", reason="not_planned"),
+                          "2026-11-21T06:00:00Z")
+    issues = store.read_issues(tmp_path / "o__r" / "issues.jsonl")
+    issues[2] = known_old
+    store.write_issues(tmp_path / "o__r" / "issues.jsonl", issues)
+    updated = [
+        issue(3, state="closed", created="2023-05-01T00:00:00Z", closed="2024-02-01T00:00:00Z",
+              reason="not_planned", updated="2026-11-21T08:00:00Z"),                     # antiga, nunca vista
+        issue(2, state="closed", created="2023-01-01T00:00:00Z", closed="2024-01-10T00:00:00Z",
+              reason="not_planned", title="novo título", updated="2026-11-21T09:00:00Z"),  # antiga, conhecida
+        issue(4, created="2020-03-01T00:00:00Z", updated="2026-11-21T10:00:00Z"),          # antiga, aberta
+        issue(5, state="closed", created="2026-11-01T00:00:00Z", closed="2026-11-20T00:00:00Z",
+              reason="completed", updated="2026-11-21T11:00:00Z"),                       # fechada recente
+    ]
+    ch = collect_repo(FakeSession(Repo(updated=updated)), "o/r", cfg, tmp_path, now=LATER, done_at=lambda: LATER)
+    got = store.read_issues(tmp_path / "o__r" / "issues.jsonl")
+    assert 3 not in got and ch.ignored_old == 1
+    assert got[2]["title"] == "novo título" and 4 in got and 5 in got
+    assert sorted(ch.new) == [4, 5]

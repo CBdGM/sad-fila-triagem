@@ -57,6 +57,8 @@ def main(argv=None, *, make_session=github.session):
             continue
         result[repo] = ch.as_dict()
         gone = f", {len(ch.gone)} saíram do repositório {ch.gone[:5]}" if ch.gone else ""
+        if ch.ignored_old:
+            gone += f", {ch.ignored_old} fechadas antes da janela ignoradas"
         print(f"{repo}: {len(ch.new)} novas, {len(ch.edited)} editadas, {len(ch.closed)} fechadas{gone}"
               f" ({_usage_text(github.usage(s), before)})", file=sys.stderr)
 
