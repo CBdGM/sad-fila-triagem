@@ -16,6 +16,31 @@ Ao abrir um PR que mude um resultado, acrescente uma linha na tabela e uma seç�
 | 28/11 | Configurações do calibrador (AUC) | #23 | Jev 0,809 → tudo junto 0,877 | 0,581 → 0,727 | 0,624 → 0,801 | Jev + TF-IDF + texto é o melhor; um por repositório |
 | 03/12 | Calibrador `cal-1` (sem recalibração) | este | AUC 0,824 · faixa "sem ação" 91% de precisão, 52% de recall | AUC 0,529 · sem faixas | AUC 0,613 · sem faixas | Primeira versão fiel à proposta |
 | 03/12 | Calibrador `cal-1` + recalibração de Platt | este | Brier 0,216 → **0,195** · faixa 92% de precisão, 50% de recall | Brier 0,255 (não aplicada) | Brier 0,223 (não aplicada) | Probabilidades mais honestas no VS Code |
+| 03/12 | Calibrador ligado no job (fila de abertas) | este | "sem ação" 0 → **325** de 1.561 (21%) · revisão humana 1.561 → 1.236 | 552 em revisão humana (sem faixas) | 666 em revisão humana (sem faixas) | Primeira fila com faixas; `metrics.json` com 3 avaliações |
+
+## 03/12 — Calibrador ligado no job
+
+A montagem da fila aplica os artefatos de `calibrators/` (só biblioteca padrão; o job não instala numpy nem
+scikit-learn). Rodada com os dados reais do branch `data` de 03/12, 5.239 abertas com previsão:
+
+| | Antes (todas em revisão humana) | Depois |
+|---|---|---|
+| VS Code (1.561 abertas) | 1.561 revisão humana | 325 "provavelmente sem ação" · 1.236 revisão humana · 0 atenção |
+| TypeScript (552) e Godot (666) | revisão humana, sem P | revisão humana, **com P** (ordenadas do menor P para o maior) |
+| 4 secundários (2.460) | revisão humana | igual (sem calibrador) |
+| `metrics.json → evaluations` | vazio | 3 avaliações (`jev+cal-1`, teste temporal do artefato) |
+| `queue.json` | 2,30 MB | 2,99 MB (contribuições por item) |
+
+**O que esperar:** no teste, a faixa "sem ação" do VS Code acertou 92%; nas 325 abertas, umas 26 devem
+precisar de ação. **Pontos para o grupo decidir:** 182 das 325 têm severidade `high` ou `critical` segundo o
+Jev (proposta: nunca pôr essas em "sem ação"); 320 das 325 têm motivo `needs_info` e, quando nenhuma resposta
+do Jev passa de 50%, a evidência mostra a porcentagem baixa (ex.: "36% de chance de faltar informação").
+Nenhuma escolha foi ajustada olhando a fila.
+
+**Regra da severidade (medida, não aplicada):** no teste do VS Code, as `high`/`critical` da faixa "sem ação"
+acertam 89% (176 de 197) e as `low`/`medium`, 94% (327 de 348). Tirando as `high`/`critical` da faixa, os erros
+caem de 42 para 21 e a precisão sobe de 92% para 94%, mas o recall cai de 50% para 32%. Medido depois de ver o
+teste; fica para o grupo decidir.
 
 ## 03/12 — Calibrador `cal-1`
 

@@ -78,3 +78,114 @@ def test_issue_que_saiu_do_repositorio_nao_entra_na_fila():
     gone = {**rec(1), "gone_at": "2026-11-23T00:00:00Z"}
     items, missing = build_items("o/r", issues_of(gone, rec(2)), [pred(1), pred(2)])
     assert [i["number"] for i in items] == [2] and missing == 0
+
+
+# --- calibrador ligado na publicação ---------------------------------------------------------------
+
+from pathlib import Path
+
+from publisher.build import compatible, sort_items
+
+ROOT = Path(__file__).resolve().parents[2]
+VERSIONS = {"model": "jev-1.14.0", "questions": "q1", "cleaning": "clean-1"}
+
+
+def artifact(no_action_min=0.8, attention_max=0.2):
+    """Artefato mínimo: P sobe com usage_question (coef 4 sobre o valor padronizado)."""
+    art = json.loads((ROOT / "contracts/examples/calibrator.json").read_text())
+    art = {**art, "repo": "o/r", "features": ["is_defect", "actionable", "enough_info", "usage_question",
+                                              "severity_expected"],
+           "scaler": {"mean": [0.5] * 5, "scale": [0.25] * 5}, "coef": [0, 0, 0, 1.0, 0], "intercept": 0.0,
+           "recalibration": {"method": "platt", "slope": 1.0, "intercept": 0.0, "n": 0, "applied": False, "note": ""},
+           "cuts": {"attention_max": attention_max, "no_action_min": no_action_min},
+           "data": {**art["data"], **{"model": "jev-1.14.0", "questions": "q1", "cleaning": "clean-1"}}}
+    return art
+
+
+def cpred(n, usage, level="medium", versions=VERSIONS):
+    return {"number": n, "predicted_at": "2026-11-22T00:00:00Z", "versions": dict(versions), "input_text": "",
+            "answers": {"is_defect": 0.5, "actionable": 0.5, "enough_info": 0.5, "usage_question": usage,
+                        "severity": {"probs": [0.25] * 4, "level": level}}}
+
+
+def test_exemplo_de_artefato_aceito():
+    from calibrator import predict
+    predict.check(artifact())
+
+
+def test_faixas_motivo_e_evidencia():
+    items, _ = build_items("o/r", issues_of(rec(1), rec(2), rec(3)),
+                           [cpred(1, 0.95), cpred(2, 0.5), cpred(3, 0.02)], artifact())
+    by = {i["number"]: i for i in items}
+    assert by[1]["band"] == "likely_no_action" and by[1]["p_no_action"] > 0.8
+    assert by[1]["reason"] == "usage_question" and by[1]["evidence"][0]["kind"] == "usage_question"
+    assert by[2]["band"] == "human_review" and by[2]["p_no_action"] == 0.5 and by[2]["reason"] is None
+    assert by[3]["band"] == "attention" and by[3]["evidence"] == []
+    assert by[1]["contributions"][0] == {"question": "usage_question", "weight": round(4 * 0.45, 4)}
+    for it in items:
+        store.validate("queue", {"schema_version": 1, "generated_at": NOW, "repos": [], "items": [it]})
+
+
+def test_versoes_diferentes_vao_para_revisao_humana_sem_p():
+    other = {**VERSIONS, "questions": "q2"}
+    assert not compatible(artifact(), cpred(1, 0.95, versions=other))
+    items, _ = build_items("o/r", issues_of(rec(1)), [cpred(1, 0.95, versions=other)], artifact())
+    assert (items[0]["band"], items[0]["p_no_action"], items[0]["reason"]) == ("human_review", None, None)
+
+
+def test_ordem_por_faixa():
+    base = {"repo": "o/r", "created_at": "2026-11-01T00:00:00Z", "reason": None, "evidence": []}
+    its = [
+        {**base, "number": 1, "band": "likely_no_action", "p_no_action": 0.85, "severity": "low"},
+        {**base, "number": 2, "band": "likely_no_action", "p_no_action": 0.95, "severity": "low"},
+        {**base, "number": 3, "band": "human_review", "p_no_action": 0.7, "severity": "critical"},
+        {**base, "number": 4, "band": "human_review", "p_no_action": 0.2, "severity": "low"},
+        {**base, "number": 5, "band": "human_review", "p_no_action": None, "severity": "critical"},
+        {**base, "number": 6, "band": "attention", "p_no_action": 0.1, "severity": "low"},
+        {**base, "number": 7, "band": "attention", "p_no_action": 0.15, "severity": "critical",
+         "created_at": "2026-11-20T00:00:00Z"},
+    ]
+    assert [i["number"] for i in sort_items(its)] == [7, 6, 4, 3, 5, 2, 1]
+
+
+def test_build_com_calibrador_contagens_e_metricas(tmp_path):
+    folder = store.repo_dir(tmp_path, "o/r")
+    store.write_issues(folder / "issues.jsonl", issues_of(rec(1), rec(2), rec(3)))
+    (folder / "predictions.jsonl").write_text(
+        "".join(json.dumps(p) + "\n" for p in [cpred(1, 0.95), cpred(2, 0.5), cpred(3, 0.9)]))
+    cal = tmp_path / "calibrators"
+    cal.mkdir()
+    (cal / "o__r.json").write_text(json.dumps(artifact()))
+    queue, metrics, summary = build(CFG, tmp_path, NOW, cal)
+    r = queue["repos"][0]
+    assert r["calibrator"] == "cal-1"
+    assert r["counts"] == {"attention": 0, "human_review": 1, "likely_no_action": 2}
+    assert [i["number"] for i in queue["items"]] == [2, 1, 3]
+    [ev] = metrics["evaluations"]
+    assert ev["repo"] == "o/r" and ev["model"] == "jev+cal-1" and ev["design"] == "temporal"
+    write(tmp_path / "public", queue, metrics)  # valida os dois contratos
+
+
+def test_artefato_invalido_e_erro(tmp_path, capsys):
+    import yaml
+    cfg = tmp_path / "repos.yaml"
+    cfg.write_text(yaml.safe_dump(CFG))
+    data = tmp_path / "data"
+    folder = store.repo_dir(data, "o/r")
+    store.write_issues(folder / "issues.jsonl", issues_of(rec(1)))
+    (folder / "predictions.jsonl").write_text(json.dumps(cpred(1, 0.9)) + "\n")
+    cal = tmp_path / "calibrators"
+    cal.mkdir()
+    (cal / "o__r.json").write_text(json.dumps({**artifact(), "coef": [1.0]}))
+    out = tmp_path / "public"
+    assert main(["--config", str(cfg), "--data-dir", str(data), "--out", str(out), "--calibrators-dir", str(cal)]) == 1
+    assert not out.exists() and "ERRO" in capsys.readouterr().err
+
+
+def test_artefatos_versionados_sao_validos():
+    from calibrator import predict
+    arts = sorted((ROOT / "calibrators").glob("*.json"))
+    assert arts
+    for path in arts:
+        art = predict.load(path)
+        assert path.name == art["repo"].replace("/", "__") + ".json"

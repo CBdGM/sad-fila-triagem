@@ -124,8 +124,8 @@ jobs:
           cache: pip
           cache-dependency-path: requirements*.txt
       - run: pip install -r requirements.txt
-      - name: Montar queue.json e metrics.json
-        run: python -m publisher --data-dir dados/data --out public
+      - name: Montar queue.json e metrics.json (aplica os calibradores de calibrators/)
+        run: python -m publisher --data-dir dados/data --out public --calibrators-dir calibrators
       - uses: actions/upload-pages-artifact@v5
         with:
           path: public
