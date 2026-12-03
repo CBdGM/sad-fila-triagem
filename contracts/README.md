@@ -18,6 +18,7 @@ Requisitos e decisões: `openspec/changes/definir-contratos-de-dados/` (depois d
 | `data/<repo>/outcomes.jsonl` | `outcome.schema.json` (uma linha) | `examples/outcomes.jsonl` | Integração (regras do Back) | Back | **só acrescenta** |
 | `public/queue.json` | `queue.schema.json` | `examples/queue.json` | Integração | Front | sobrescreve |
 | `public/metrics.json` | `metrics.schema.json` | `examples/metrics.json` | Back → Integração | Front | sobrescreve |
+| `calibrators/<owner__nome>.json` | `calibrator.schema.json` | `examples/calibrator.json` | Back | Integração | sobrescreve (a cada treino) |
 
 `<repo>` no caminho é `owner__nome` (ex.: `data/apache__airflow/`). O cartão de escopo
 (`data/<repo>/scope.md`) é texto livre escrito à mão e não tem schema.

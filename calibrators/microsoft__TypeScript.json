@@ -1,0 +1,81 @@
+{
+ "schema_version": 1,
+ "version": "cal-1",
+ "repo": "microsoft/TypeScript",
+ "trained_at": "2026-12-03T14:01:47Z",
+ "features": [
+  "is_defect",
+  "actionable",
+  "enough_info",
+  "usage_question",
+  "severity_expected"
+ ],
+ "scaler": {
+  "mean": [
+   0.6994223826714802,
+   0.6228519855595669,
+   0.6241155234657043,
+   0.06718411552346558,
+   1.2106859205776168
+  ],
+  "scale": [
+   0.2944781076564228,
+   0.16277874655492516,
+   0.29461415936749585,
+   0.09027042425388185,
+   0.7147324602966973
+  ]
+ },
+ "coef": [
+  -0.004998988830832857,
+  -0.7487090778507103,
+  0.64685522836184,
+  0.4433764530892385,
+  -0.29634853449342846
+ ],
+ "intercept": 0.319966904955022,
+ "recalibration": {
+  "method": "platt",
+  "slope": 1.0,
+  "intercept": 0.0,
+  "n": 46,
+  "applied": false,
+  "note": "dados insuficientes (46 issues; mínimo 100, com as duas classes)"
+ },
+ "cuts": {
+  "attention_max": 0.0,
+  "no_action_min": 1.0
+ },
+ "target_precision": 0.9,
+ "confidence": 0.95,
+ "data": {
+  "rules_version": "gab-1",
+  "questions": "q1",
+  "cleaning": "clean-1",
+  "model": "jev-1.14.0",
+  "window_start": "2026-06-03T10:59:52Z",
+  "n_train": 277,
+  "n_calibration": 92,
+  "n_test": 93,
+  "train_period": [
+   "2015-05-12",
+   "2026-09-10"
+  ],
+  "calibration_period": [
+   "2026-09-10",
+   "2026-10-10"
+  ],
+  "test_period": [
+   "2026-10-11",
+   "2026-11-20"
+  ]
+ },
+ "metrics": {
+  "auc": 0.5288372093023256,
+  "precision_no_action": null,
+  "recall_no_action": 0.0,
+  "coverage": 0.0,
+  "brier": 0.2552760051341062,
+  "brier_before_recalibration": 0.2552760051341062
+ }
+}
