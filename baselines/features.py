@@ -2,8 +2,6 @@
 import math
 import re
 
-import numpy as np
-
 SIGNALS = {
     "stack_trace": re.compile(r"Traceback \(most recent call last\)|^\s+at \S+\(.*:\d+|\b\w+(Error|Exception):|panic:|"
                               r"segmentation fault|SIGSEGV|core dumped", re.M | re.I),
@@ -32,6 +30,7 @@ def signals(text):
 
 
 def matrix(texts):
+    import numpy as np  # só aqui: o resto do módulo roda no job, sem numpy
     return np.array([[signals(t)[n] for n in NAMES] for t in texts], dtype=float)
 
 

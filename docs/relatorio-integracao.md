@@ -16,7 +16,7 @@ em paralelo sem quebrar um ao outro.
 Um job no GitHub Actions (`.github/workflows/daily.yml`) roda todo dia, sem servidor nem banco:
 
 ```
-coleta ─▶ desfechos ─▶ Jev (abertas) ─▶ commit no branch data ─▶ auditoria ─▶ montar fila ─▶ publicar no Pages
+coleta ─▶ desfechos ─▶ Jev (abertas) ─▶ commit no branch data ─▶ auditoria ─▶ calibrador + montar fila ─▶ publicar no Pages
 ```
 
 | Passo | Módulo | O que faz |
@@ -25,7 +25,7 @@ coleta ─▶ desfechos ─▶ Jev (abertas) ─▶ commit no branch data ─▶
 | Desfechos | `outcomes/` | Para cada fechada, quem fechou, se foi bot e o PR mesclado ligado (GraphQL em lotes de 50); classifica pelo gabarito `gab-1` |
 | Jev | `evaluator/` | Chamada A com as 5 perguntas (`q1`) para as abertas ainda não avaliadas, no máximo 200 por repositório por dia |
 | Auditoria | `audit/` | Confere o branch `data` sem chamar API; erro bloqueia a publicação, atenção só avisa |
-| Fila | `publisher/` | Monta `queue.json` e `metrics.json`, valida pelos contratos e publica no GitHub Pages |
+| Fila | `publisher/` | Aplica o calibrador, monta `queue.json` e `metrics.json`, valida pelos contratos e publica no GitHub Pages |
 
 Os dados ficam no branch `data` do próprio repositório (um commit por dia), como a proposta define. A fila
 está em https://cbdgm.github.io/sad-fila-triagem/queue.json.
@@ -42,7 +42,7 @@ desfecho (`outcome`), fila (`queue`) e métricas (`metrics`). Regras principais:
 `outcomes.jsonl` só acrescentam linhas; a primeira previsão de cada issue fica congelada (`first_seen`);
 toda previsão guarda a versão do modelo, das perguntas e da limpeza.
 
-O CI roda em todo PR: validação dos contratos, 153 testes sem rede e a validação estrita do OpenSpec.
+O CI roda em todo PR: validação dos contratos, 185 testes sem rede e a validação estrita do OpenSpec.
 
 ## 4. Repositórios e Fase 0
 
@@ -112,7 +112,8 @@ AUC de "fechada sem ação" no teste temporal (70% mais antigas para treino). De
 ## 8. Situação em 03/12/2026
 
 - 43.265 issues coletadas nos 7 repositórios, 38.053 desfechos e 18.461 previsões do Jev (6.007 do job diário).
-- Fila no ar com 5.239 issues abertas, todas em revisão humana até o calibrador existir.
+- Fila com 5.239 issues abertas. Com o calibrador ligado (PR deste passo), o VS Code passa a ter 325 em
+  "provavelmente sem ação"; TypeScript e Godot ficam em revisão humana, ordenados por P; os secundários sem calibrador.
 - 8 execuções agendadas do job desde 25/11: 5 completas; as 3 falhas (25 a 27/11) eram a publicação pulada, já corrigida.
 - Branch `data` com 83 MB.
 
@@ -133,8 +134,8 @@ AUC de "fechada sem ação" no teste temporal (70% mais antigas para treino). De
 
 | Falta | Frente |
 |---|---|
-| Calibrador, motivo e cortes das 3 faixas | Back |
-| Ligar o calibrador no job e publicar as métricas no `metrics.json` | Integração, depois do Back |
+| Faixas para TypeScript e Godot (hoje o calibrador não atinge 90% de precisão neles) | Back |
+| Regra de segurança para severidade alta em "sem ação" | Todos (decisão) |
 | Site da fila lendo o `queue.json` | Front |
 | Chamadas B (escopo) e C (duplicatas) | Back, depois Integração no job |
 | Avaliação final (entre repositórios, prospectiva, robustez, justiça) | Back |

@@ -31,7 +31,7 @@ openspec/       requisitos e mudanças no formato do OpenSpec
 tests/          testes (sem rede)
 ```
 
-Ainda por vir, conforme as fases: calibrador e avaliação, e o site da fila.
+Ainda por vir, conforme as fases: avaliação final e o site da fila.
 
 ## Coletor
 
@@ -149,14 +149,18 @@ Depois de atualizar o branch `data`, o job diário monta e publica no GitHub Pag
 - https://cbdgm.github.io/sad-fila-triagem/queue.json — a fila (`contracts/queue.schema.json`)
 - https://cbdgm.github.io/sad-fila-triagem/metrics.json — as métricas (`contracts/metrics.schema.json`)
 
-Enquanto não há calibrador, entram as issues abertas que já têm previsão do Jev, todas na faixa
-`human_review`, ordenadas por severidade e depois pela data de criação (`p_no_action`, `reason` e
-`calibrator` ficam nulos; `metrics.json` sai com `evaluations` vazio). Os dois arquivos são validados
-antes de gravar; se algum falhar, nada é publicado e o site anterior continua.
+Entram as issues abertas que já têm previsão do Jev. Para os repositórios com artefato em `calibrators/`,
+cada uma recebe P(sem ação), faixa, motivo, contribuições e evidência do calibrador; nos demais (e em
+previsões feitas com modelo, perguntas ou limpeza diferentes das do artefato) fica em `human_review` sem P.
+Ordem: "atenção primeiro" (severidade, depois data), revisão humana (menor P primeiro: mais chance de
+precisar de ação) e "provavelmente sem ação" (maior P primeiro). O `metrics.json` traz uma avaliação por
+repositório calibrado, tirada do artefato. A publicação só usa a biblioteca padrão (o job não instala
+numpy nem scikit-learn). Os dois arquivos e os artefatos são validados antes de gravar; se algum falhar,
+nada é publicado e o site anterior continua.
 
 ```bash
 git worktree add ../sad-fila-data data                               # uma vez
-.venv/bin/python -m publisher --data-dir ../sad-fila-data/data --out public
+.venv/bin/python -m publisher --data-dir ../sad-fila-data/data --out public   # --calibrators-dir calibrators
 ```
 
 ## Auditoria diária
@@ -207,7 +211,8 @@ respostas do Jev (chamada A) e grava `calibrators/<owner__nome>.json` (contrato 
 - **Motivo:** a pergunta ligada a motivo que mais pesou a favor de "sem ação", desde que a resposta do Jev
   aponte para ele; a evidência mostra a probabilidade do Jev.
 - **Artefato seguro:** JSON validado ao gravar e ao carregar, sem `pickle`; a previsão é calculada direto
-  dele (`calibrator.model.explain`), no formato dos itens do `queue.json`.
+  dele só com a biblioteca padrão (`calibrator.predict.explain`), no formato dos itens do `queue.json`.
+  O job diário aplica os artefatos ao montar a fila (seção da publicação).
 - `--features jev+texto` soma sinais simples do texto (desligado por padrão).
 
 ```bash

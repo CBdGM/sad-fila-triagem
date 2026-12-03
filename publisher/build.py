@@ -1,7 +1,13 @@
-"""Montagem da fila e das métricas. Sem calibrador, todas as issues vão para human_review."""
+"""Montagem da fila e das métricas.
+
+Com artefato do calibrador (`calibrators/<owner__nome>.json`), cada aberta recebe P(sem ação), faixa, motivo,
+contribuições e evidência. Sem artefato, ou com previsão do Jev feita com versões diferentes das do artefato,
+o item vai para human_review sem P. Só biblioteca padrão: roda no job, sem numpy nem scikit-learn.
+"""
 import json
 from pathlib import Path
 
+from calibrator import predict
 from collector import store
 from collector.collect import is_open
 
@@ -28,7 +34,29 @@ def latest_predictions(predictions):
     return out
 
 
-def build_items(repo, issues, predictions):
+def load_calibrator(calibrators_dir, repo):
+    """Artefato do repositório, validado pelo contrato, ou None se não existe. Artefato inválido é erro
+    (ArtifactError): é código versionado, não dado do dia, e publicar sem ele esconderia o problema."""
+    if calibrators_dir is None:
+        return None
+    path = Path(calibrators_dir) / f"{repo.replace('/', '__')}.json"
+    return predict.load(path) if path.exists() else None
+
+
+def compatible(artifact, prediction):
+    """A previsão foi feita com o mesmo modelo, perguntas e limpeza com que o calibrador foi treinado?"""
+    d, v = artifact["data"], prediction["versions"]
+    return (d["model"], d["questions"], d["cleaning"]) == (v["model"], v["questions"], v["cleaning"])
+
+
+def calibrated(artifact, prediction):
+    """Campos do calibrador para o item, ou os de human_review sem P quando não dá para aplicar."""
+    if artifact is None or not compatible(artifact, prediction):
+        return {"band": "human_review", "p_no_action": None, "reason": None, "evidence": []}
+    return predict.explain(artifact, prediction["answers"], prediction.get("input_text", ""))
+
+
+def build_items(repo, issues, predictions, artifact=None):
     """Itens da fila de um repositório e quantas abertas ficaram de fora por falta de previsão."""
     latest = latest_predictions(predictions)
     items, missing = [], 0
@@ -48,41 +76,69 @@ def build_items(repo, issues, predictions):
             "created_at": i["created_at"],
             "updated_at": i["updated_at"],
             "first_seen_at": i["first_seen_at"],
-            "band": "human_review",
-            "p_no_action": None,
-            "reason": None,
             "severity": p["answers"]["severity"]["level"],
-            "evidence": [],
+            **calibrated(artifact, p),
         })
     return items, missing
 
 
+BAND_ORDER = ["attention", "human_review", "likely_no_action"]
+
+
+def sort_key(it):
+    """attention: severidade e data; human_review: menor P primeiro (mais chance de precisar de ação), sem P
+    no fim; likely_no_action: maior P primeiro. Desempate estável por severidade, data, repo e número."""
+    p = it["p_no_action"]
+    if it["band"] == "human_review":
+        first = (p is None, p if p is not None else 0.0)
+    elif it["band"] == "likely_no_action":
+        first = (False, -p)
+    else:
+        first = (False, 0.0)
+    return (BAND_ORDER.index(it["band"]), *first, SEVERITY_ORDER.index(it["severity"]), it["created_at"],
+            it["repo"], it["number"])
+
+
 def sort_items(items):
-    return sorted(items, key=lambda it: (SEVERITY_ORDER.index(it["severity"]), it["created_at"], it["repo"], it["number"]))
+    return sorted(items, key=sort_key)
 
 
-def build(cfg, data_dir, generated_at):
+def evaluation(artifact):
+    """Avaliação publicada no metrics.json, tirada do artefato (teste temporal do treino do calibrador)."""
+    m = artifact["metrics"]
+    return {"design": "temporal", "repo": artifact["repo"], "model": f"jev+{artifact['version']}",
+            "n": artifact["data"]["n_test"], "auc": m["auc"], "precision_no_action": m["precision_no_action"],
+            "recall_no_action": m["recall_no_action"], "coverage": m["coverage"], "brier": m["brier"]}
+
+
+def build(cfg, data_dir, generated_at, calibrators_dir=None):
     """Devolve (queue, metrics, resumo por repositório)."""
-    repos, items, summary = [], [], {}
+    repos, items, summary, evaluations = [], [], {}, []
     for r in cfg["repos"]:
         if not r.get("enabled", True):
             continue
         repo = r["repo"]
         folder = store.repo_dir(data_dir, repo)
         state = store.read_state(folder / "state.json") or {}
+        art = load_calibrator(calibrators_dir, repo)
         its, missing = build_items(repo, store.read_issues(folder / "issues.jsonl"),
-                                   store.read_jsonl(folder / "predictions.jsonl"))
+                                   store.read_jsonl(folder / "predictions.jsonl"), art)
         items += its
-        summary[repo] = {"items": len(its), "open_without_prediction": missing}
+        counts = {b: sum(it["band"] == b for it in its) for b in BAND_ORDER}
+        summary[repo] = {"items": len(its), "open_without_prediction": missing, "counts": counts,
+                         "calibrator": art and art["version"],
+                         "uncalibrated": sum(it["p_no_action"] is None for it in its) if art else 0}
+        if art:
+            evaluations.append(evaluation(art))
         repos.append({
             "repo": repo,
             "last_success_at": state.get("last_success_at"),
             "model": cfg["model"],
-            "calibrator": None,
-            "counts": {"attention": 0, "human_review": len(its), "likely_no_action": 0},
+            "calibrator": art and art["version"],
+            "counts": counts,
         })
     queue = {"schema_version": 1, "generated_at": generated_at, "repos": repos, "items": sort_items(items)}
-    metrics = {"schema_version": 1, "generated_at": generated_at, "evaluations": []}
+    metrics = {"schema_version": 1, "generated_at": generated_at, "evaluations": evaluations}
     return queue, metrics, summary
 
 
