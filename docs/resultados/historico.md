@@ -20,6 +20,7 @@ Ao abrir um PR que mude um resultado, acrescente uma linha na tabela e uma seç�
 | 03/12 | Laya e LLM local (AUC no teste do `cal-1`) | #31 | Jev 0,826 · Laya 0,641 · TF-IDF 0,855 · qwen 14B 0,674 (amostra) | 0,565 · 0,476 · 0,658 · 0,604 | 0,613 · 0,515 · 0,699 · 0,404 (amostra) | Jev supera Laya e LLM local; TF-IDF segue à frente |
 | 04/12 | LLM forte: Claude Haiku 5.5 e Sonnet 5.5 zero-shot (AUC, amostra) | #32 | Jev 0,781 · Haiku 0,790 · Sonnet **0,887** · TF-IDF 0,816 | 0,565 · 0,667 · 0,711 · 0,658 | 0,545 · 0,631 · 0,754 · 0,699 | Jev empata com o Haiku no VS Code, mas o Sonnet fica bem à frente nos 3. Custo US$ 0,07 + US$ 1,34 |
 | 04/12 | Retreino do calibrador (`cal-1`) com o backfill | #34 | AUC 0,824 → 0,826 · faixa "sem ação" 92% → **94%** de precisão, recall 50% → 46% · fila: 326 → **257** "sem ação" | AUC 0,529 → 0,565 · sem faixas | AUC 0,613 → 0,613 · Brier 0,223 → 0,241 · sem faixas | Mesmo modelo, dados mais completos; corte mais exigente |
+| 04/12 | Cartão de escopo + chamada B (`in_scope`) no calibrador | este | AUC 0,826 → **0,835** · Brier 0,195 → 0,188 · faixa "sem ação" 94% → 93% de precisão, recall 46% → **51%** (497 → 555 issues no teste) | AUC 0,565 → 0,587 · sem faixas | AUC 0,613 → 0,611 · sem faixas | Entra pelo critério; ganho prático só no VS Code. Custo: +US$ 0,68 na medição |
 
 ## 03/12 — Calibrador ligado no job
 
@@ -191,4 +192,46 @@ tem faixas.
 **Cuidado ao comparar:** o teste de antes e o de depois não são as mesmas issues (as partes 60/20/20 andam com as
 novas issues), então as diferenças pequenas de AUC podem ser só a troca do conjunto. A fila foi comparada com os
 mesmos dados (abertas de 03/12), só trocando os artefatos.
+
+## 04/12 — Cartão de escopo + chamada B
+
+Fase 4 da proposta: um cartão de escopo por repositório (≤ 300 palavras, aprovado pelo grupo, em
+`data/<repo>/scope.md` no branch `data`) e uma chamada B ao Jev com a pergunta `in_scope` (`b1`). Medido com o
+mesmo corte e procedimento do `cal-1`, comparando o calibrador com as 5 respostas da chamada A e com elas +
+`in_scope`. Relatório: [escopo-2026-12-04.md](escopo-2026-12-04.md).
+
+| | VS Code | TypeScript | Godot |
+|---|---|---|---|
+| AUC no teste (IC 95%) | 0,826 (0,808–0,842) → **0,835** (0,818–0,852) | 0,565 (0,444–0,678) → 0,587 (0,473–0,696) | 0,613 → 0,611 |
+| Brier no teste | 0,195 → 0,188 | 0,247 → 0,240 | 0,241 → 0,241 |
+| Faixa "sem ação" no teste | 497 issues · 93,6% de precisão · 45,7% de recall → **555** · 93,0% · **50,7%** | vazia → vazia | vazia → vazia |
+| Peso de `in_scope` | −0,485 | −0,487 | −0,319 |
+
+Chamada B em 12.115 issues: 16.167.216 tokens (~US$ 0,68). 1 issue teve o texto cortado para caber no limite do
+Jev. No job, é uma chamada a mais por issue: o Jev passa de ~US$ 0,33 para ~US$ 0,70 por mês.
+
+**Leitura:** o peso de `in_scope` é negativo nos três (o sinal esperado: no escopo → menos chance de fechar sem
+ação), então o Jev usa o cartão. O efeito prático é no VS Code: a faixa "sem ação" pega 58 issues a mais no teste
+com quase a mesma precisão. No TypeScript a AUC sobe 0,022, mas com 94 issues no teste o intervalo é largo e a
+faixa segue vazia. No Godot não muda: quase todas as recusas são bugs arquivados por inatividade, não pedidos
+fora do escopo. Com escopo, o Jev (0,835) continua abaixo do TF-IDF (0,855) no VS Code.
+
+**O que piorou:** a precisão da faixa do VS Code (93,6% → 93,0%, dentro do limite de 1 ponto do critério) e a
+AUC do Godot (−0,002, dentro do ruído).
+
+**Critério (fixado no design antes de medir):** AUC sobe > 0,01 em pelo menos um repositório, não cai > 0,01 em
+nenhum, e a precisão da faixa do VS Code não cai mais de 0,01. Passou (TypeScript +0,022). **Decisão:** entra; a
+ligação no job é o card "[Integração] Chamadas B e C no job".
+
+**Escolhas (declaradas):**
+- Escopo antes de duplicatas, invertendo a ordem da proposta (C antes de B), porque o cartão não depende de
+  índice de issues.
+- Fontes dos cartões: templates de issue e páginas da wiki oficiais de cada projeto, mais notas do grupo
+  escritas a partir dos rótulos do **treino** (ex.: no TypeScript, "Working as Intended" e "Design Limitation").
+  A primeira versão (só README e CONTRIBUTING, metade sobre regras de PR) foi refeita antes de qualquer medição;
+  só a v2 foi medida, sem olhar o teste antes.
+- Medido com os rascunhos v2 antes da aprovação, a pedido do grupo, para ver se valia a pena. Aprovados depois
+  sem mudar o texto (mesmos sha256 no relatório e no commit `a8986ee` do branch `data`).
+- Limite de 220 palavras pedido ao modelo que redige (Claude Sonnet 5.5), com uma passada para encurtar se passar
+  de 300.
 

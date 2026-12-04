@@ -1,0 +1,203 @@
+{
+ "meta": {
+  "date": "2026-12-04",
+  "n_asked": 12115,
+  "tokens": 16167216,
+  "usd": 0.679023072,
+  "served_by": "jev-1.14.0",
+  "questions": "b1",
+  "cards": "godotengine/godot `3f660dd3d7c8`, microsoft/TypeScript `6546302fcf4b`, microsoft/vscode `db1c40ed930e`",
+  "cards_note": "Cartões aprovados em 04/12 e gravados em data/<repo>/scope.md no branch data (commit a8986ee), com o mesmo texto dos rascunhos v2 medidos antes da aprovação.",
+  "truncated": 1
+ },
+ "results": {
+  "microsoft/vscode": {
+   "n": [
+    6065,
+    2022,
+    2021
+   ],
+   "jev": {
+    "auc": 0.8258911257624371,
+    "auc_ci": [
+     0.8083239355737803,
+     0.8424846857548607
+    ],
+    "brier": 0.1949275938595822,
+    "cut": 0.8572342660885165,
+    "precision_no_action": 0.9356136820925554,
+    "recall_no_action": 0.45722713864306785,
+    "coverage": 0.2459178624443345,
+    "bands": {
+     "attention": 0,
+     "human_review": 1524,
+     "likely_no_action": 497
+    },
+    "coef": {
+     "is_defect": -0.738,
+     "actionable": -1.161,
+     "enough_info": 0.559,
+     "usage_question": -0.172,
+     "severity_expected": 0.387
+    }
+   },
+   "jev+escopo": {
+    "auc": 0.8352754175040251,
+    "auc_ci": [
+     0.8178598387242887,
+     0.8515648861316216
+    ],
+    "brier": 0.18806781755092408,
+    "cut": 0.8459621799305888,
+    "precision_no_action": 0.9297297297297298,
+    "recall_no_action": 0.5073746312684366,
+    "coverage": 0.27461652647204354,
+    "bands": {
+     "attention": 0,
+     "human_review": 1466,
+     "likely_no_action": 555
+    },
+    "coef": {
+     "is_defect": -0.656,
+     "actionable": -0.988,
+     "enough_info": 0.55,
+     "usage_question": -0.194,
+     "severity_expected": 0.298,
+     "in_scope": -0.485
+    }
+   },
+   "in_scope_test": {
+    "mean": 0.7044136566056407,
+    "distinct": 97
+   }
+  },
+  "microsoft/TypeScript": {
+   "n": [
+    281,
+    94,
+    94
+   ],
+   "jev": {
+    "auc": 0.5645088275237664,
+    "auc_ci": [
+     0.44410624715002284,
+     0.6775619731588287
+    ],
+    "brier": 0.24666472210254473,
+    "cut": 1.0,
+    "precision_no_action": null,
+    "recall_no_action": 0.0,
+    "coverage": 0.0,
+    "bands": {
+     "attention": 0,
+     "human_review": 94,
+     "likely_no_action": 0
+    },
+    "coef": {
+     "is_defect": -0.025,
+     "actionable": -0.751,
+     "enough_info": 0.67,
+     "usage_question": 0.452,
+     "severity_expected": -0.297
+    }
+   },
+   "jev+escopo": {
+    "auc": 0.5871435038478949,
+    "auc_ci": [
+     0.4734595383347242,
+     0.6956830307373785
+    ],
+    "brier": 0.23972633716481107,
+    "cut": 1.0,
+    "precision_no_action": null,
+    "recall_no_action": 0.0,
+    "coverage": 0.0,
+    "bands": {
+     "attention": 0,
+     "human_review": 94,
+     "likely_no_action": 0
+    },
+    "coef": {
+     "is_defect": 0.109,
+     "actionable": -0.663,
+     "enough_info": 0.719,
+     "usage_question": 0.376,
+     "severity_expected": -0.243,
+     "in_scope": -0.487
+    }
+   },
+   "in_scope_test": {
+    "mean": 0.8635106382978723,
+    "distinct": 26
+   }
+  },
+  "godotengine/godot": {
+   "n": [
+    923,
+    308,
+    307
+   ],
+   "jev": {
+    "auc": 0.6133333333333333,
+    "auc_ci": [
+     0.5478227971503562,
+     0.6780277901116223
+    ],
+    "brier": 0.24053216149852683,
+    "cut": 1.0,
+    "precision_no_action": null,
+    "recall_no_action": 0.0,
+    "coverage": 0.0,
+    "bands": {
+     "attention": 0,
+     "human_review": 307,
+     "likely_no_action": 0
+    },
+    "coef": {
+     "is_defect": -0.396,
+     "actionable": -0.759,
+     "enough_info": 0.191,
+     "usage_question": 0.899,
+     "severity_expected": 0.118
+    }
+   },
+   "jev+escopo": {
+    "auc": 0.6105627705627705,
+    "auc_ci": [
+     0.5453070822959679,
+     0.6757425715542775
+    ],
+    "brier": 0.24121420789430417,
+    "cut": 1.0,
+    "precision_no_action": null,
+    "recall_no_action": 0.0,
+    "coverage": 0.0,
+    "bands": {
+     "attention": 0,
+     "human_review": 307,
+     "likely_no_action": 0
+    },
+    "coef": {
+     "is_defect": -0.161,
+     "actionable": -0.749,
+     "enough_info": 0.229,
+     "usage_question": 0.951,
+     "severity_expected": 0.125,
+     "in_scope": -0.319
+    }
+   },
+   "in_scope_test": {
+    "mean": 0.9174918566775243,
+    "distinct": 34
+   }
+  }
+ },
+ "verdict": {
+  "auc_delta": {
+   "microsoft/vscode": 0.009384291741588058,
+   "microsoft/TypeScript": 0.022634676324128522,
+   "godotengine/godot": -0.0027705627705627567
+  },
+  "approved": true
+ }
+}
