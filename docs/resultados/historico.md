@@ -19,6 +19,7 @@ Ao abrir um PR que mude um resultado, acrescente uma linha na tabela e uma seç�
 | 03/12 | Calibrador ligado no job (fila de abertas) | este | "sem ação" 0 → **325** de 1.561 (21%) · revisão humana 1.561 → 1.236 | 552 em revisão humana (sem faixas) | 666 em revisão humana (sem faixas) | Primeira fila com faixas; `metrics.json` com 3 avaliações |
 | 03/12 | Laya e LLM local (AUC no teste do `cal-1`) | #31 | Jev 0,826 · Laya 0,641 · TF-IDF 0,855 · qwen 14B 0,674 (amostra) | 0,565 · 0,476 · 0,658 · 0,604 | 0,613 · 0,515 · 0,699 · 0,404 (amostra) | Jev supera Laya e LLM local; TF-IDF segue à frente |
 | 04/12 | LLM forte: Claude Haiku 5.5 e Sonnet 5.5 zero-shot (AUC, amostra) | #32 | Jev 0,781 · Haiku 0,790 · Sonnet **0,887** · TF-IDF 0,816 | 0,565 · 0,667 · 0,711 · 0,658 | 0,545 · 0,631 · 0,754 · 0,699 | Jev empata com o Haiku no VS Code, mas o Sonnet fica bem à frente nos 3. Custo US$ 0,07 + US$ 1,34 |
+| 04/12 | Retreino do calibrador (`cal-1`) com o backfill | #34 | AUC 0,824 → 0,826 · faixa "sem ação" 92% → **94%** de precisão, recall 50% → 46% · fila: 326 → **257** "sem ação" | AUC 0,529 → 0,565 · sem faixas | AUC 0,613 → 0,613 · Brier 0,223 → 0,241 · sem faixas | Mesmo modelo, dados mais completos; corte mais exigente |
 
 ## 03/12 — Calibrador ligado no job
 
@@ -165,4 +166,29 @@ num Mac). 988 de 988 respostas do Claude válidas, nenhuma recusa.
 **Escolhas (declaradas):** primeiro o Haiku, por custo; o Sonnet foi rodado depois de ver o resultado do Haiku,
 a pedido, para ter números reais em vez de estimativas. O Opus não foi rodado (~US$ 2,70). Raciocínio estendido
 desligado nos dois; com ele, poderiam ir melhor e custar mais.
+
+## 04/12 — Retreino do calibrador com o backfill
+
+Mesmo `cal-1` (mesmas variáveis, mesmo corte 60/20/20, mesma regra de Wilson para 90%), treinado de novo com o
+branch `data` de 03/12, que já tem as 401 issues do backfill (cobertura de 6 meses: VS Code 96,7% → 99,95%,
+TypeScript 98,2% → 99,6%, Godot 96,5% → 100%). Relatório: [calibrador-2026-12-04.md](calibrador-2026-12-04.md).
+
+| | VS Code | TypeScript | Godot |
+|---|---|---|---|
+| Treino / teste | 5.877 / 1.959 → 6.065 / 2.021 | 277 / 93 → 281 / 94 | 893 / 297 → 923 / 307 |
+| AUC no teste | 0,824 → 0,826 | 0,529 → 0,565 | 0,613 → 0,613 |
+| Brier no teste | 0,195 → 0,195 | 0,255 → 0,247 | 0,223 → **0,241** (pior) |
+| Corte da faixa "sem ação" | P ≥ 0,839 → P ≥ 0,857 | sem faixa | sem faixa |
+| Faixa "sem ação" no teste | 92,3% de precisão · 49,6% de recall → **93,6%** · 45,7% | vazia | vazia |
+| Cobertura (fora da revisão humana) | 27,8% → 24,6% | 0% | 0% |
+| Fila de abertas (mesmos dados de 03/12) | 326 → **257** "sem ação" (−69) | 0 → 0 | 0 → 0 |
+
+**Leitura:** o modelo quase não muda (AUC igual no VS Code). Com mais issues, o corte de Wilson fica um pouco mais
+exigente: a faixa "sem ação" acerta mais (94%) e pega menos issues (69 a menos na fila). TypeScript e Godot
+continuam sem faixas. **O que piorou:** o Brier do Godot (0,223 → 0,241), sem efeito na fila porque o Godot não
+tem faixas.
+
+**Cuidado ao comparar:** o teste de antes e o de depois não são as mesmas issues (as partes 60/20/20 andam com as
+novas issues), então as diferenças pequenas de AUC podem ser só a troca do conjunto. A fila foi comparada com os
+mesmos dados (abertas de 03/12), só trocando os artefatos.
 
