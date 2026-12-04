@@ -18,6 +18,7 @@ Ao abrir um PR que mude um resultado, acrescente uma linha na tabela e uma seç�
 | 03/12 | Calibrador `cal-1` + recalibração de Platt | este | Brier 0,216 → **0,195** · faixa 92% de precisão, 50% de recall | Brier 0,255 (não aplicada) | Brier 0,223 (não aplicada) | Probabilidades mais honestas no VS Code |
 | 03/12 | Calibrador ligado no job (fila de abertas) | este | "sem ação" 0 → **325** de 1.561 (21%) · revisão humana 1.561 → 1.236 | 552 em revisão humana (sem faixas) | 666 em revisão humana (sem faixas) | Primeira fila com faixas; `metrics.json` com 3 avaliações |
 | 03/12 | Laya e LLM local (AUC no teste do `cal-1`) | #31 | Jev 0,826 · Laya 0,641 · TF-IDF 0,855 · qwen 14B 0,674 (amostra) | 0,565 · 0,476 · 0,658 · 0,604 | 0,613 · 0,515 · 0,699 · 0,404 (amostra) | Jev supera Laya e LLM local; TF-IDF segue à frente |
+| 04/12 | LLM forte: Claude Haiku 5.5 e Sonnet 5.5 zero-shot (AUC, amostra) | #32 | Jev 0,781 · Haiku 0,790 · Sonnet **0,887** · TF-IDF 0,816 | 0,565 · 0,667 · 0,711 · 0,658 | 0,545 · 0,631 · 0,754 · 0,699 | Jev empata com o Haiku no VS Code, mas o Sonnet fica bem à frente nos 3. Custo US$ 0,07 + US$ 1,34 |
 
 ## 03/12 — Calibrador ligado no job
 
@@ -94,4 +95,66 @@ No Godot o LLM local fica abaixo do acaso (0,404). O TF-IDF continua o melhor em
 - Amostra de 200 issues por repositório (semente 42) por causa do tempo: 6,4 s por issue no LLM local contra
   0,47 s no Laya.
 - O Laya lê só os primeiros 512 tokens de cada issue; o Jev lê o texto inteiro.
+
+## 04/12 — LLM forte: Claude Haiku 5.5 e Sonnet 5.5
+
+Fecha a comparação da proposta. Mesma amostra do LLM local (200 / 94 / 200 issues do teste do `cal-1`), mesmo
+pedido e mesmo corte de texto; zero-shot, sem raciocínio estendido, resposta em JSON pelo formato estruturado
+da API. Relatório: [llm-forte-2026-12-04.md](llm-forte-2026-12-04.md).
+
+| AUC na amostra | VS Code | TypeScript | Godot |
+|---|---|---|---|
+| Jev + regressão | 0,781 (0,718–0,841) | 0,565 | 0,545 |
+| TF-IDF + regressão | 0,816 | 0,658 | 0,699 |
+| LLM local `qwen2.5-coder:14b` | 0,674 | 0,604 | 0,404 |
+| Claude Haiku 5.5 | 0,790 | 0,667 | 0,631 |
+| Claude Sonnet 5.5 | **0,887** (0,840–0,929) | **0,711** | **0,754** |
+
+**Dados:** todos usam as mesmas issues e o mesmo gabarito (`gab-1`), com o corte do `cal-1`.
+
+| Conjunto | VS Code | TypeScript | Godot | Quem usa |
+|---|---|---|---|---|
+| Treino | 6.065 | 281 | 923 | Jev, Laya e TF-IDF aprendem com ele; os LLMs não treinam |
+| Teste completo | 2.021 | 94 | 307 | Jev, Laya e TF-IDF |
+| Amostra do teste (semente 42) | 200 | 94 | 200 | **todos**, inclusive os LLMs; é a base da comparação |
+
+A amostra é a mesma lista de issues para todos e nenhuma ficou de fora (nenhuma resposta inválida). Esses números
+não se comparam direto com os de 24/11 (outro corte: todo o histórico, 70/30) nem com os do `cal-1` de 03/12
+(antes das 401 issues do backfill: teste com 1.959 / 93 / 297).
+
+**O que cada avaliador recebe:** o texto de base é o mesmo para todos (o `input_text` limpo enviado ao Jev).
+Os três LLMs (qwen, Haiku, Sonnet) recebem exatamente o mesmo pedido e o mesmo texto (cortado em 12.000
+caracteres, o que atinge menos de 0,5% das issues), sem treino. Já Jev, Laya e TF-IDF usam o texto de outro jeito,
+como a proposta prevê: o Jev responde 5 perguntas e uma regressão aprende com o histórico do repositório; o Laya
+faz as mesmas 5 perguntas, mas lê só os primeiros 512 tokens; o TF-IDF conta palavras e também aprende. Então,
+entre os LLMs a comparação é direta; entre o Jev e os LLMs a pergunta é diferente de propósito. Diferenças de
+configuração: o qwen roda com temperatura 0; o Claude 5.5 não aceita mudar a temperatura. Raciocínio estendido
+desligado nos três. Tabela completa no relatório, seção "O que cada avaliador recebe".
+
+**Portão da Fase 1 ("Jev + calibrador perto do LLM forte"):** depende de qual LLM é o "forte". Contra o Haiku,
+passa no VS Code (0,781 contra 0,790). Contra o Sonnet, **não passa**: o Sonnet fica 0,11 acima no VS Code (os
+intervalos quase não se tocam) e 0,15–0,21 acima no TypeScript e no Godot. O Sonnet é o único avaliador que
+supera o TF-IDF nos 3 repositórios, e tem o melhor Brier no VS Code (0,157 contra 0,228 do Jev), sem treino.
+
+**Cuidado:** não dá para garantir que o Sonnet e o Haiku não viram essas issues (out–dez/2026) no treino; se
+viram, a vantagem pode estar inflada. O Jev e o TF-IDF não têm esse risco no desenho do teste.
+
+**Custo e tempo por avaliador** (todos medidos; ~225 issues novas por dia nos 7 repositórios do job):
+
+| Avaliador | Por issue | × Jev | Por mês | Tempo por issue |
+|---|---|---|---|---|
+| Jev (5 perguntas) + regressão | US$ 0,000049 | 1× | US$ 0,33 | 0,21 s (18.923 chamadas) |
+| Claude Haiku 5.5 | US$ 0,000136 | 3× | US$ 0,92 | 1,11 s (494 issues) |
+| Claude Sonnet 5.5 | US$ 0,0027 | 56× | US$ 18,33 | 1,51 s (494 issues) |
+| qwen 14B no Mac | sem custo de API | — | — | 6,39 s |
+| Laya no Mac | sem custo de API | — | — | 0,47 s |
+| TF-IDF + regressão no Mac | sem custo de API | — | — | 0,14 ms (treino: 49 s uma vez no VS Code) |
+
+Custo do Jev = tokens reais de cada chamada × US$ 0,042 por milhão (preço da proposta); do Claude, tokens
+reais × preço de tabela. Os locais não cabem no job do GitHub Actions (sem GPU; o qwen levaria ~24 min por dia
+num Mac). 988 de 988 respostas do Claude válidas, nenhuma recusa.
+
+**Escolhas (declaradas):** primeiro o Haiku, por custo; o Sonnet foi rodado depois de ver o resultado do Haiku,
+a pedido, para ter números reais em vez de estimativas. O Opus não foi rodado (~US$ 2,70). Raciocínio estendido
+desligado nos dois; com ele, poderiam ir melhor e custar mais.
 

@@ -1,0 +1,366 @@
+{
+ "meta": {
+  "date": "2026-12-04",
+  "models": [
+   "claude-haiku-5-5",
+   "claude-sonnet-5-5"
+  ],
+  "local": "qwen2.5-coder:14b",
+  "n": 200,
+  "jev": {
+   "calls": 18923,
+   "tokens": 1155.9510119959837,
+   "seconds": 0.2055,
+   "usd": 4.854994250383132e-05
+  },
+  "timings": {
+   "repo": "microsoft/vscode",
+   "n_train": 6065,
+   "n_test": 2021,
+   "tfidf_train_s": 52.260546165984124,
+   "tfidf_pred_s": 0.00016359395113898527,
+   "regression_train_s": 0.03603458311408758
+  },
+  "claude": {
+   "claude-haiku-5-5": {
+    "n": 494,
+    "input_tokens": 636268,
+    "output_tokens": 6916,
+    "usd": 0.0670848,
+    "seconds": 1.110838056680162,
+    "invalid": 0
+   },
+   "claude-sonnet-5-5": {
+    "n": 494,
+    "input_tokens": 636268,
+    "output_tokens": 6916,
+    "usd": 1.341696,
+    "seconds": 1.5123603238866399,
+    "invalid": 0
+   }
+  },
+  "local_min_day": 23.95897773279349,
+  "costs": [
+   [
+    "Jev (5 perguntas) + regressão",
+    4.854994250383132e-05,
+    "0.21 s",
+    "18_923 chamadas reais; 1156 tokens por issue × US$ 0.042/M (proposta)"
+   ],
+   [
+    "Claude claude-haiku-5-5",
+    0.0001357991902834008,
+    "1.11 s",
+    "494 issues reais; 1288 + 14 tokens por issue"
+   ],
+   [
+    "Claude claude-sonnet-5-5",
+    0.002715983805668016,
+    "1.51 s",
+    "494 issues reais; 1288 + 14 tokens por issue"
+   ],
+   [
+    "LLM local qwen2.5-coder:14b (Mac)",
+    0.0,
+    "6.39 s",
+    "medido; sem custo de API"
+   ],
+   [
+    "Laya (Mac)",
+    0.0,
+    "0.47 s",
+    "medido; sem custo de API"
+   ],
+   [
+    "TF-IDF + regressão (Mac)",
+    0.0,
+    "0.16 ms",
+    "medido; treino 52 s uma vez (6_065 issues do microsoft/vscode, com busca do C)"
+   ]
+  ]
+ },
+ "results": {
+  "microsoft/vscode": {
+   "n_train": 6065,
+   "n_test": 2021,
+   "train_period": [
+    "2015-12-01",
+    "2026-08-16"
+   ],
+   "test_period": [
+    "2026-10-05",
+    "2026-12-03"
+   ],
+   "n_sample": 200,
+   "n_used": 200,
+   "rows": {
+    "Jev + regressão": {
+     "n": 200,
+     "base_rate": 0.515,
+     "auc": 0.7811029926934241,
+     "auc_ci": [
+      0.7175608842493241,
+      0.8409380278427161
+     ],
+     "average_precision": 0.8303223994339947,
+     "brier": 0.22808990105246507,
+     "threshold": 0.7953338209684027,
+     "precision_no_action": 0.8028169014084507,
+     "recall_no_action": 0.5533980582524272,
+     "coverage": 0.355
+    },
+    "TF-IDF + regressão": {
+     "n": 200,
+     "base_rate": 0.515,
+     "auc": 0.8164347913121809,
+     "auc_ci": [
+      0.7526460657879952,
+      0.8728070853960396
+     ],
+     "average_precision": 0.8644624054245986,
+     "brier": 0.18227795526710325,
+     "threshold": 0.6925580663624441,
+     "precision_no_action": 0.8518518518518519,
+     "recall_no_action": 0.6699029126213593,
+     "coverage": 0.405
+    },
+    "LLM local (zero-shot)": {
+     "n": 200,
+     "base_rate": 0.515,
+     "auc": 0.6737563807426684,
+     "auc_ci": [
+      0.6079303516060479,
+      0.7382046172080703
+     ],
+     "average_precision": 0.6754637805884687,
+     "brier": 0.253525,
+     "threshold": null,
+     "precision_no_action": null,
+     "recall_no_action": null,
+     "coverage": null,
+     "distinct_answers": 10
+    },
+    "Claude claude-haiku-5-5 (zero-shot)": {
+     "n": 200,
+     "base_rate": 0.515,
+     "auc": 0.7897107396656992,
+     "auc_ci": [
+      0.7309808250252166,
+      0.8497227496515041
+     ],
+     "average_precision": 0.7881175673562173,
+     "brier": 0.18873200000000004,
+     "threshold": null,
+     "precision_no_action": null,
+     "recall_no_action": null,
+     "coverage": null,
+     "distinct_answers": 21
+    },
+    "Claude claude-sonnet-5-5 (zero-shot)": {
+     "n": 200,
+     "base_rate": 0.515,
+     "auc": 0.8873486137523772,
+     "auc_ci": [
+      0.8397337299400229,
+      0.9294875900944661
+     ],
+     "average_precision": 0.8975498630545864,
+     "brier": 0.15699249999999998,
+     "threshold": null,
+     "precision_no_action": null,
+     "recall_no_action": null,
+     "coverage": null,
+     "distinct_answers": 24
+    }
+   }
+  },
+  "microsoft/TypeScript": {
+   "n_train": 281,
+   "n_test": 94,
+   "train_period": [
+    "2015-05-12",
+    "2026-09-11"
+   ],
+   "test_period": [
+    "2026-10-13",
+    "2026-12-03"
+   ],
+   "n_sample": 94,
+   "n_used": 94,
+   "rows": {
+    "Jev + regressão": {
+     "n": 94,
+     "base_rate": 0.5,
+     "auc": 0.5645088275237664,
+     "auc_ci": [
+      0.44410624715002284,
+      0.6775619731588287
+     ],
+     "average_precision": 0.6140228777154615,
+     "brier": 0.24666472210254473,
+     "threshold": null,
+     "precision_no_action": null,
+     "recall_no_action": null,
+     "coverage": null
+    },
+    "TF-IDF + regressão": {
+     "n": 94,
+     "base_rate": 0.5,
+     "auc": 0.6582163875056587,
+     "auc_ci": [
+      0.5460289710289711,
+      0.764092944753659
+     ],
+     "average_precision": 0.6455706079078917,
+     "brier": 0.2359504665276656,
+     "threshold": 0.8589266129563581,
+     "precision_no_action": 0.3333333333333333,
+     "recall_no_action": 0.02127659574468085,
+     "coverage": 0.031914893617021274
+    },
+    "LLM local (zero-shot)": {
+     "n": 94,
+     "base_rate": 0.5,
+     "auc": 0.6036668175645088,
+     "auc_ci": [
+      0.49613908854832994,
+      0.7138725708168643
+     ],
+     "average_precision": 0.5717344806151468,
+     "brier": 0.2956914893617021,
+     "threshold": null,
+     "precision_no_action": null,
+     "recall_no_action": null,
+     "coverage": null,
+     "distinct_answers": 6
+    },
+    "Claude claude-haiku-5-5 (zero-shot)": {
+     "n": 94,
+     "base_rate": 0.5,
+     "auc": 0.66727025803531,
+     "auc_ci": [
+      0.5686626552795032,
+      0.7764058045183575
+     ],
+     "average_precision": 0.6744267358574902,
+     "brier": 0.26384361702127657,
+     "threshold": null,
+     "precision_no_action": null,
+     "recall_no_action": null,
+     "coverage": null,
+     "distinct_answers": 14
+    },
+    "Claude claude-sonnet-5-5 (zero-shot)": {
+     "n": 94,
+     "base_rate": 0.5,
+     "auc": 0.7111815301041196,
+     "auc_ci": [
+      0.6085698721472278,
+      0.8127126897270536
+     ],
+     "average_precision": 0.708901109800174,
+     "brier": 0.261663829787234,
+     "threshold": null,
+     "precision_no_action": null,
+     "recall_no_action": null,
+     "coverage": null,
+     "distinct_answers": 21
+    }
+   }
+  },
+  "godotengine/godot": {
+   "n_train": 923,
+   "n_test": 307,
+   "train_period": [
+    "2018-04-08",
+    "2026-08-06"
+   ],
+   "test_period": [
+    "2026-10-01",
+    "2026-12-03"
+   ],
+   "n_sample": 200,
+   "n_used": 200,
+   "rows": {
+    "Jev + regressão": {
+     "n": 200,
+     "base_rate": 0.425,
+     "auc": 0.5447570332480819,
+     "auc_ci": [
+      0.4548417734402417,
+      0.6350849826030041
+     ],
+     "average_precision": 0.5856000305500235,
+     "brier": 0.2555887410853386,
+     "threshold": 0.8391753044398945,
+     "precision_no_action": 0.6666666666666666,
+     "recall_no_action": 0.023529411764705882,
+     "coverage": 0.015
+    },
+    "TF-IDF + regressão": {
+     "n": 200,
+     "base_rate": 0.425,
+     "auc": 0.6994373401534527,
+     "auc_ci": [
+      0.629790875,
+      0.7667774946292696
+     ],
+     "average_precision": 0.6577340481566216,
+     "brier": 0.23309345371760665,
+     "threshold": 0.6234374853098987,
+     "precision_no_action": 1.0,
+     "recall_no_action": 0.07058823529411765,
+     "coverage": 0.03
+    },
+    "LLM local (zero-shot)": {
+     "n": 200,
+     "base_rate": 0.425,
+     "auc": 0.40368286445012785,
+     "auc_ci": [
+      0.33852077606748116,
+      0.47955038538502553
+     ],
+     "average_precision": 0.39945865275101444,
+     "brier": 0.28338750000000007,
+     "threshold": null,
+     "precision_no_action": null,
+     "recall_no_action": null,
+     "coverage": null,
+     "distinct_answers": 8
+    },
+    "Claude claude-haiku-5-5 (zero-shot)": {
+     "n": 200,
+     "base_rate": 0.425,
+     "auc": 0.630537084398977,
+     "auc_ci": [
+      0.5556698937231995,
+      0.7118735272899185
+     ],
+     "average_precision": 0.615340983523688,
+     "brier": 0.253969,
+     "threshold": null,
+     "precision_no_action": null,
+     "recall_no_action": null,
+     "coverage": null,
+     "distinct_answers": 15
+    },
+    "Claude claude-sonnet-5-5 (zero-shot)": {
+     "n": 200,
+     "base_rate": 0.425,
+     "auc": 0.7541687979539642,
+     "auc_ci": [
+      0.6875040022187434,
+      0.8174065454545455
+     ],
+     "average_precision": 0.6998741794970641,
+     "brier": 0.23411700000000002,
+     "threshold": null,
+     "precision_no_action": null,
+     "recall_no_action": null,
+     "coverage": null,
+     "distinct_answers": 23
+    }
+   }
+  }
+ }
+}
