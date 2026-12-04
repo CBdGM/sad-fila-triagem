@@ -1,4 +1,4 @@
-"""Cliente do Jev (TypeSafe), chamada A.
+"""Cliente do Jev (TypeSafe): chamada A (texto da issue) e chamada genérica (usada pela B: escopo + issue).
 
 Formato da API como na PoC (sad-poc-decisao, models.py), conferido numa chamada real em 20/10/2026:
     POST {base}/v1/systemone  {"model", "state", "questions"}
@@ -56,10 +56,10 @@ def normalize(answers):
     return out
 
 
-def ask(s, model, state, *, base=None, sleep=time.sleep, clock=time.perf_counter):
-    """Chamada A. Devolve (answers normalizadas, procedência da chamada)."""
+def call(s, model, state, questions, *, label, base=None, sleep=time.sleep, clock=time.perf_counter):
+    """Uma chamada ao Jev com as perguntas dadas. Devolve (respostas cruas, procedência com `call` = label)."""
     base = (base or os.getenv("TYPESAFE_BASE_URL", "https://api.typesafe.ai")).rstrip("/")
-    body = {"model": model, "state": state, "questions": QUESTIONS}
+    body = {"model": model, "state": state, "questions": questions}
     for attempt in range(MAX_RETRIES):
         t0 = clock()
         try:
@@ -80,8 +80,28 @@ def ask(s, model, state, *, base=None, sleep=time.sleep, clock=time.perf_counter
         data = r.json()
         usage = data.get("usage") or {}
         tokens = (usage.get("input_tokens") or 0) + (usage.get("output_tokens") or 0) if usage else None
-        prov = {"call": "A", "served_by": data.get("model") or "?",
+        prov = {"call": label, "served_by": data.get("model") or "?",
                 "request_id": r.headers.get("x-typesafe-request-id") or None,
                 "latency_ms": round(latency, 1), "tokens": tokens}
-        return normalize(data.get("answers") or {}), prov
+        return data.get("answers") or {}, prov
     raise JevError(f"Jev: {MAX_RETRIES} tentativas com limite, sobrecarga ou erro do servidor")
+
+
+def ask(s, model, state, **kw):
+    """Chamada A. Devolve (answers normalizadas, procedência da chamada)."""
+    answers, prov = call(s, model, state, QUESTIONS, label="A", **kw)
+    return normalize(answers), prov
+
+
+def noul(answers, qid):
+    """Probabilidade de uma pergunta `noul` na resposta crua do Jev; JevError se vier em outro formato."""
+    try:
+        a = answers[qid]
+        if a.get("type") != "noul":
+            raise ValueError(qid)
+        p = float(a["noul"])
+    except (KeyError, TypeError, ValueError, AttributeError):
+        raise JevError(f"resposta inesperada do Jev (pergunta {qid}): {str(answers)[:300]}") from None
+    if not 0 <= p <= 1:
+        raise JevError(f"probabilidade fora de [0, 1] na pergunta {qid}: {p}")
+    return p
