@@ -17,6 +17,7 @@ Ao abrir um PR que mude um resultado, acrescente uma linha na tabela e uma seç�
 | 03/12 | Calibrador `cal-1` (sem recalibração) | este | AUC 0,824 · faixa "sem ação" 91% de precisão, 52% de recall | AUC 0,529 · sem faixas | AUC 0,613 · sem faixas | Primeira versão fiel à proposta |
 | 03/12 | Calibrador `cal-1` + recalibração de Platt | este | Brier 0,216 → **0,195** · faixa 92% de precisão, 50% de recall | Brier 0,255 (não aplicada) | Brier 0,223 (não aplicada) | Probabilidades mais honestas no VS Code |
 | 03/12 | Calibrador ligado no job (fila de abertas) | este | "sem ação" 0 → **325** de 1.561 (21%) · revisão humana 1.561 → 1.236 | 552 em revisão humana (sem faixas) | 666 em revisão humana (sem faixas) | Primeira fila com faixas; `metrics.json` com 3 avaliações |
+| 03/12 | Laya e LLM local (AUC no teste do `cal-1`) | este | Jev 0,826 · Laya 0,641 · TF-IDF 0,855 · qwen 14B 0,674 (amostra) | 0,565 · 0,476 · 0,658 · 0,604 | 0,613 · 0,515 · 0,699 · 0,404 (amostra) | Jev supera Laya e LLM local; TF-IDF segue à frente |
 
 ## 03/12 — Calibrador ligado no job
 
@@ -67,3 +68,30 @@ de 100 issues para aplicá-la foi escolhido depois de ver uma régua de 46 issue
 (AUC 0,53 e 0,61). No TypeScript a recusa é decisão de projeto; no Godot muitas são duplicatas ou arquivadas
 sem motivo. Melhorias com mais efeito medido: TF-IDF no calibrador (não previsto na proposta) e as chamadas
 B e C (Fase 4).
+
+## 03/12 — Laya e LLM local
+
+Comparação pedida pela proposta, no mesmo teste do calibrador `cal-1` (6 meses, 60/20/20), já com as 401 issues
+do backfill (por isso o teste tem 2.021 / 94 / 307 issues em vez de 1.959 / 93 / 297, e o Jev muda um pouco).
+Relatório: [baselines-locais-2026-12-03.md](baselines-locais-2026-12-03.md).
+
+| AUC no teste | VS Code | TypeScript | Godot |
+|---|---|---|---|
+| Jev + regressão | **0,826** | 0,565 | 0,613 |
+| Laya + regressão (mesmas 5 perguntas) | 0,641 | 0,476 | 0,515 |
+| TF-IDF + regressão | 0,855 | 0,658 | 0,699 |
+| Amostra (200 / 94 / 200 issues): Jev · LLM local `qwen2.5-coder:14b` zero-shot | 0,781 · 0,674 | 0,565 · 0,604 | 0,545 · 0,404 |
+
+**Leitura:** o Jev ganha do Laya nos 3 repositórios e do LLM local no VS Code e no Godot; no TypeScript o LLM
+local fica um pouco acima (0,604 contra 0,565), mas com só 94 issues os intervalos se sobrepõem por completo.
+No Godot o LLM local fica abaixo do acaso (0,404). O TF-IDF continua o melhor em AUC.
+
+**Limitações e escolhas (declaradas):**
+- O `qwen2.5-coder:14b` foi escolhido depois de um teste rápido com 2 issues; o `glm-4.7-flash` foi descartado
+  por levar 75 a 258 s por issue. Nenhum dos dois é o "LLM forte" da proposta; isso continua em aberto.
+- O LLM local responde quase sempre os mesmos valores: 0,3 em 59% das issues e 0,2 em 24%. Isso limita a AUC
+  dele. Nenhuma resposta inválida (494 de 494 em JSON válido).
+- Amostra de 200 issues por repositório (semente 42) por causa do tempo: 6,4 s por issue no LLM local contra
+  0,47 s no Laya.
+- O Laya lê só os primeiros 512 tokens de cada issue; o Jev lê o texto inteiro.
+
