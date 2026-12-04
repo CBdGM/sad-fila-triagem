@@ -18,7 +18,7 @@ Ao abrir um PR que mude um resultado, acrescente uma linha na tabela e uma seç�
 | 03/12 | Calibrador `cal-1` + recalibração de Platt | este | Brier 0,216 → **0,195** · faixa 92% de precisão, 50% de recall | Brier 0,255 (não aplicada) | Brier 0,223 (não aplicada) | Probabilidades mais honestas no VS Code |
 | 03/12 | Calibrador ligado no job (fila de abertas) | este | "sem ação" 0 → **325** de 1.561 (21%) · revisão humana 1.561 → 1.236 | 552 em revisão humana (sem faixas) | 666 em revisão humana (sem faixas) | Primeira fila com faixas; `metrics.json` com 3 avaliações |
 | 03/12 | Laya e LLM local (AUC no teste do `cal-1`) | #31 | Jev 0,826 · Laya 0,641 · TF-IDF 0,855 · qwen 14B 0,674 (amostra) | 0,565 · 0,476 · 0,658 · 0,604 | 0,613 · 0,515 · 0,699 · 0,404 (amostra) | Jev supera Laya e LLM local; TF-IDF segue à frente |
-| 04/12 | LLM forte: Claude Haiku 5.5 e Sonnet 5.5 zero-shot (AUC, amostra) | este | Jev 0,781 · Haiku 0,790 · Sonnet **0,887** · TF-IDF 0,816 | 0,565 · 0,667 · 0,711 · 0,658 | 0,545 · 0,631 · 0,754 · 0,699 | Jev empata com o Haiku no VS Code, mas o Sonnet fica bem à frente nos 3. Custo US$ 0,07 + US$ 1,34 |
+| 04/12 | LLM forte: Claude Haiku 5.5 e Sonnet 5.5 zero-shot (AUC, amostra) | #32 | Jev 0,781 · Haiku 0,790 · Sonnet **0,887** · TF-IDF 0,816 | 0,565 · 0,667 · 0,711 · 0,658 | 0,545 · 0,631 · 0,754 · 0,699 | Jev empata com o Haiku no VS Code, mas o Sonnet fica bem à frente nos 3. Custo US$ 0,07 + US$ 1,34 |
 
 ## 03/12 — Calibrador ligado no job
 
