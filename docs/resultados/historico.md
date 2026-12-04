@@ -136,6 +136,14 @@ passa no VS Code (0,781 contra 0,790). Contra o Sonnet, **não passa**: o Sonnet
 intervalos quase não se tocam) e 0,15–0,21 acima no TypeScript e no Godot. O Sonnet é o único avaliador que
 supera o TF-IDF nos 3 repositórios, e tem o melhor Brier no VS Code (0,157 contra 0,228 do Jev), sem treino.
 
+**Como ler (proposta de 04/12, para o grupo confirmar):** os dois ficam como comparação, sem escolher um como
+"o" LLM forte. O **Haiku** é a referência de LLM barato: o Jev empata com ele no VS Code e custa um terço. O
+**Sonnet** é o teto do que um LLM atual consegue: mostra quanto o Jev ainda fica atrás (0,11 no VS Code) e quanto
+custaria chegar lá (56× o custo do Jev, ~US$ 18/mês). Na proposta o LLM forte é só comparação, então a fila não
+muda. Motivos para não trocar o Jev pelo Sonnet: custo, o risco de ele já ter visto essas issues no treino e a
+falta do motivo legível que a fila mostra. No relatório final, o portão fica descrito com os dois resultados: o Jev
+fica perto de um LLM barato e abaixo de um LLM forte.
+
 **Cuidado:** não dá para garantir que o Sonnet e o Haiku não viram essas issues (out–dez/2026) no treino; se
 viram, a vantagem pode estar inflada. O Jev e o TF-IDF não têm esse risco no desenho do teste.
 
