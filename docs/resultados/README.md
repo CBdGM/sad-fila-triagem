@@ -13,6 +13,7 @@ O [histórico de resultados](historico.md) registra, passo a passo, o antes e o 
 | [experimento-q2-2026-11-28.md](experimento-q2-2026-11-28.md) | Perguntas ajustadas melhoram o Jev? | Não: 0,707 contra 0,718 da q1; manter a q1 |
 | [experimento-configs-2026-11-28.md](experimento-configs-2026-11-28.md) | O que mais entra no calibrador? Um por repositório ou global? | Jev + TF-IDF + sinais do texto: 0,88 VS Code, 0,73 TypeScript, 0,80 Godot; melhor um calibrador por repositório |
 | [calibrador-2026-12-03.md](calibrador-2026-12-03.md) | O calibrador da proposta separa as faixas? | VS Code: AUC 0,82, faixa "sem ação" com 92% de precisão e 50% de recall, Brier 0,216 → 0,195 com a recalibração; TypeScript e Godot sem faixas (não atingem 90%) |
+| [baselines-locais-2026-12-03.md](baselines-locais-2026-12-03.md) | O Jev supera o Laya e um LLM local? | Sim, exceto TF-IDF: VS Code Jev 0,83 · Laya 0,64 · TF-IDF 0,86; LLM local `qwen2.5-coder:14b` 0,67 contra 0,78 do Jev na mesma amostra |
 
-Para gerar de novo: `python -m baselines`, `python -m experimentos.q2`, `python -m experimentos.configs` e `python -m calibrator`
+Para gerar de novo: `python -m baselines`, `python -m experimentos.q2`, `python -m experimentos.configs`, `python -m experimentos.locais` e `python -m calibrator`
 (veja o cabeçalho de cada módulo). Os experimentos não mudam o job nem os arquivos do branch `data`.
