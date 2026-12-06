@@ -1,8 +1,8 @@
 """Linha de comando da publicação.
 
-    python -m publisher --data-dir dados/data --out public [--calibrators-dir calibrators]
+    python -m publisher --data-dir dados/data --out public [--calibrators-dir calibrators] [--site-dir site]
 
-Monta public/queue.json, public/metrics.json e public/index.html. Aplica o calibrador de cada repositório que
+Monta public/queue.json e public/metrics.json e copia o site estático (site/: a fila e o design system). Aplica o calibrador de cada repositório que
 tiver artefato em --calibrators-dir. Se algum JSON (ou artefato) não passar no contrato, nada é gravado e o
 comando sai com erro (o site anterior continua no ar).
 """
@@ -14,7 +14,7 @@ from calibrator.predict import ArtifactError
 from collector import store
 from collector.collect import utc
 
-from .build import build, write
+from .build import SITE_DIR, build, write
 
 
 def main(argv=None, *, now=None):
@@ -25,12 +25,14 @@ def main(argv=None, *, now=None):
     ap.add_argument("--out", default="public", help="pasta de saída (padrão: public)")
     ap.add_argument("--calibrators-dir", default="calibrators",
                     help="pasta dos artefatos do calibrador (padrão: calibrators)")
+    ap.add_argument("--site-dir", default=str(SITE_DIR),
+                    help="pasta do site estático copiada para --out (padrão: site/ do repositório)")
     args = ap.parse_args(argv)
     try:
         cfg = store.load_config(args.config)
         queue, metrics, summary = build(cfg, args.data_dir, utc(now or datetime.now(timezone.utc)),
                                        args.calibrators_dir)
-        write(args.out, queue, metrics)
+        write(args.out, queue, metrics, args.site_dir)
     except (OSError, store.ContractError, ArtifactError) as e:
         print(f"ERRO: {e}", file=sys.stderr)
         return 1

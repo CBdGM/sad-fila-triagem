@@ -5,6 +5,7 @@ contribuições e evidência. Sem artefato, ou com previsão do Jev feita com ve
 o item vai para human_review sem P. Só biblioteca padrão: roda no job, sem numpy nem scikit-learn.
 """
 import json
+import shutil
 from pathlib import Path
 
 from calibrator import predict
@@ -12,6 +13,9 @@ from collector import store
 from collector.collect import is_open
 
 SEVERITY_ORDER = ["critical", "high", "medium", "low"]
+# O site estático (design system Sinal): copiado como está para a pasta publicada, ao lado dos JSONs.
+SITE_DIR = Path(__file__).resolve().parent.parent / "site"
+# Página mínima, só para quando não há pasta do site (ex.: testes ou um checkout parcial).
 INDEX_HTML = """<!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Fila de triagem</title></head>
@@ -142,13 +146,20 @@ def build(cfg, data_dir, generated_at, calibrators_dir=None):
     return queue, metrics, summary
 
 
-def write(out_dir, queue, metrics):
-    """Valida os dois e só então grava; fora do contrato, nada é gravado (ContractError)."""
+def write(out_dir, queue, metrics, site_dir=SITE_DIR):
+    """Valida os dois e só então grava; fora do contrato, nada é gravado (ContractError).
+
+    Copia o site estático de `site_dir` (index.html, design-system.html e assets/) para a pasta de saída; sem a
+    pasta, grava a página mínima. Os JSONs são gravados depois, então o site nunca sobrescreve os dados."""
     store.validate("queue", queue, "queue.json")
     store.validate("metrics", metrics, "metrics.json")
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
+    site = Path(site_dir) if site_dir is not None else None
+    if site is not None and (site / "index.html").is_file():
+        shutil.copytree(site, out, dirs_exist_ok=True)
+    else:
+        (out / "index.html").write_text(INDEX_HTML.format(generated_at=queue["generated_at"]), encoding="utf-8")
     compact = {"ensure_ascii": False, "separators": (",", ":")}  # ~30% menor; o Front formata se quiser
     (out / "queue.json").write_text(json.dumps(queue, **compact) + "\n", encoding="utf-8")
     (out / "metrics.json").write_text(json.dumps(metrics, **compact) + "\n", encoding="utf-8")
-    (out / "index.html").write_text(INDEX_HTML.format(generated_at=queue["generated_at"]), encoding="utf-8")

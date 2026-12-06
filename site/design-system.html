@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="pt-BR" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sinal · design system da fila de triagem</title>
+  <meta name="description" content="Sinal, o design system da fila de triagem do SAD: tokens, componentes e regras de uso.">
+  <meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f0f1fa" media="(prefers-color-scheme: light)">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/tokens.css">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/components.css">
+  <link rel="stylesheet" href="assets/css/pages.css">
+  <script type="module" src="assets/js/ds.js"></script>
+</head>
+<body class="has-grid">
+  <a class="skip-link" href="#principios">Pular para o conteúdo</a>
+  <header class="topbar">
+    <div class="container topbar__inner">
+      <a class="brand" href="./" data-brand><span class="brand__name">SAD</span><span class="brand__tag">sinal · design system</span></a>
+      <nav class="topbar__nav" aria-label="Seções">
+        <a class="topbar__link" href="./">Fila</a>
+        <a class="topbar__link" href="./#metricas">Métricas</a>
+        <a class="topbar__link" href="design-system.html" aria-current="page">Design system</a>
+        <a class="topbar__link" href="https://github.com/CBdGM/sad-fila-triagem" rel="noopener">GitHub</a>
+      </nav>
+      <button class="btn btn--ghost btn--icon btn--sm" type="button" data-theme-toggle aria-label="Trocar tema"></button>
+    </div>
+  </header>
+
+  <section class="container hero">
+    <p class="t-label hero__eyebrow" data-reveal><span class="hero__pip" aria-hidden="true"></span>Design system · v1</p>
+    <h1 class="t-display" data-reveal style="--reveal-i:1">Sinal</h1>
+    <p class="t-lead" data-reveal style="--reveal-i:2">
+      O vocabulário visual da fila de triagem. Uma fila separa sinal de ruído; o design system existe para que essa
+      separação seja lida de relance, com o motivo sempre à vista, no tema escuro ou claro, sem build e sem dependências.
+    </p>
+    <div class="cluster" data-reveal style="--reveal-i:3">
+      <a class="btn btn--primary" href="#componentes">Ver componentes <span class="btn__dot"></span></a>
+      <a class="btn btn--secondary" href="https://github.com/CBdGM/sad-fila-triagem/blob/main/docs/design-system.md" rel="noopener">Guia completo</a>
+    </div>
+  </section>
+
+  <div class="container ds">
+    <nav class="ds__nav" aria-label="Índice">
+      <span class="t-label">Base</span>
+      <a href="#principios">Princípios</a>
+      <a href="#referencias">Referências</a>
+      <span class="t-label">Fundamentos</span>
+      <a href="#cor">Cor</a>
+      <a href="#tipografia">Tipografia</a>
+      <a href="#espaco">Espaço e forma</a>
+      <a href="#movimento">Movimento</a>
+      <span class="t-label">Componentes</span>
+      <a href="#componentes">Ações</a>
+      <a href="#vocabulario">Faixa, severidade, motivo</a>
+      <a href="#probabilidade">Probabilidade</a>
+      <a href="#controles">Controles</a>
+      <a href="#superficies">Superfícies</a>
+      <a href="#item">Item da fila</a>
+      <a href="#estados">Estados</a>
+      <span class="t-label">Uso</span>
+      <a href="#escrita">Escrita</a>
+      <a href="#acessibilidade">Acessibilidade</a>
+    </nav>
+
+    <main class="ds__body" id="conteudo">
+      <section id="principios">
+        <h2 class="t-heading">Princípios</h2>
+        <p class="t-body ds__intro">Cinco regras que decidem os casos que este guia não cobre.</p>
+        <div class="principles">
+          <article class="card spotlight principle"><h3>O motivo vem junto</h3><p class="t-body">Nenhuma faixa aparece sem dizer por quê. P, motivo e evidência são parte do item, não um detalhe escondido.</p></article>
+          <article class="card spotlight principle"><h3>Cor é reforço, não código</h3><p class="t-body">Toda faixa e severidade aparece escrita. A cor acelera a leitura de quem já sabe; o texto garante a de todo mundo.</p></article>
+          <article class="card spotlight principle"><h3>Um acento, um alarme</h3><p class="t-body">Cobalto é a marca e o humano no circuito. O laranja só existe para o que pede atenção. Todo o resto é tinta neutra.</p></article>
+          <article class="card spotlight principle"><h3>Incerteza visível</h3><p class="t-body">Sem calibrador, não há P: a régua fica tracejada e o valor vira “—”. Nunca inventamos confiança que o modelo não tem.</p></article>
+          <article class="card spotlight principle"><h3>Estático e leve</h3><p class="t-body">HTML, CSS e módulos ES servidos pelo Pages. Sem build, sem framework, sem CDN: o job só copia a pasta <code>site/</code>.</p></article>
+        </div>
+      </section>
+
+      <section id="referencias">
+        <h2 class="t-heading">Referências</h2>
+        <p class="t-body ds__intro">O que cada referência emprestou, e o que ficou de fora porque não serve a uma ferramenta de triagem.</p>
+        <table class="ref-table">
+          <thead><tr><th>Referência</th><th>O que levamos</th><th>O que deixamos</th></tr></thead>
+          <tbody>
+            <tr><td>21st.dev</td><td>Neutro quase preto (#09090b) com tinta fria, componentes no estilo shadcn, botão primário com brilho que atravessa, cartão com holofote que segue o cursor, atalhos de teclado à vista.</td><td>Fundos com shader e heróis animados: competem com os dados.</td></tr>
+            <tr><td>Lusion</td><td>Um único azul cobalto saturado como assinatura, branco-lavanda (#f0f1fa) no tema claro, botões em pílula com ponto, rótulos curtos em caixa alta, marcas de registro “+” nos cantos, painéis com raio grande.</td><td>3D em WebGL: virou o espectro de P, um campo de pontos que carrega dado de verdade.</td></tr>
+            <tr><td>Aura</td><td>Malha fina de fundo, títulos grandes com espaçamento negativo, revelação com desfoque ao rolar, busca no estilo barra de comando.</td><td>Brilhos e vidros por toda parte: o vidro fica só na barra superior.</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="cor">
+        <h2 class="t-heading">Cor</h2>
+        <p class="t-body ds__intro">Três camadas: primitivos (a paleta crua), semânticos (o papel de cada cor, que muda com o tema) e domínio (faixas, severidade, frescor). Componentes usam as duas últimas. Os valores abaixo são lidos ao vivo de <code>tokens.css</code>; troque o tema para ver o claro.</p>
+        <h3 class="t-label">Domínio · faixas da fila</h3>
+        <div class="swatches" data-swatches="--band-attention:Atenção primeiro,--band-review:Revisão humana,--band-noaction:Provavelmente sem ação,--band-attention-soft:Atenção · fundo,--band-review-soft:Revisão · fundo,--band-noaction-soft:Sem ação · fundo"></div>
+        <h3 class="t-label">Domínio · severidade e frescor</h3>
+        <div class="swatches" data-swatches="--sev-critical:Crítica,--sev-high:Alta,--sev-medium:Média,--sev-low:Baixa,--fresh-ok:Coleta em dia (≤ 24 h),--fresh-warn:Atenção (≤ 36 h),--fresh-stale:Atrasada (> 36 h)"></div>
+        <h3 class="t-label">Semânticos</h3>
+        <div class="swatches" data-swatches="--bg:bg,--bg-raised:bg-raised,--bg-sunken:bg-sunken,--bg-hover:bg-hover,--fg:fg,--fg-muted:fg-muted,--fg-subtle:fg-subtle,--fg-faint:fg-faint,--line:line,--line-strong:line-strong,--accent:accent,--accent-text:accent-text"></div>
+        <h3 class="t-label">Primitivos</h3>
+        <div class="swatches" data-swatches="--sinal-ink-0:ink-0,--sinal-ink-100:ink-100,--sinal-ink-200:ink-200,--sinal-ink-300:ink-300,--sinal-ink-500:ink-500,--sinal-ink-600:ink-600,--sinal-ink-700:ink-700,--sinal-ink-900:ink-900,--sinal-cobalt-300:cobalt-300,--sinal-cobalt-500:cobalt-500,--sinal-cobalt-700:cobalt-700,--sinal-signal-400:signal-400,--sinal-signal-500:signal-500,--sinal-red-400:red-400,--sinal-amber-400:amber-400,--sinal-green-400:green-400"></div>
+      </section>
+
+      <section id="tipografia">
+        <h2 class="t-heading">Tipografia</h2>
+        <p class="t-body ds__intro">Geist para texto e Geist Mono para números, versões e identificadores, as duas auto-hospedadas (SIL OFL). Títulos fecham o espaçamento (−0,045em); rótulos em caixa alta abrem (+0,08em). Números da fila usam algarismos tabulares para alinhar em coluna.</p>
+        <div class="card">
+          <div class="specimen"><span class="specimen__meta">.t-display<br>5xl · 500 · −0,045em</span><span class="t-display">Sinal</span></div>
+          <div class="specimen"><span class="specimen__meta">.t-title<br>4xl · 500</span><span class="t-title">Triagem de issues</span></div>
+          <div class="specimen"><span class="specimen__meta">.t-heading<br>2xl · 500 · −0,02em</span><span class="t-heading">Como o calibrador está indo</span></div>
+          <div class="specimen"><span class="specimen__meta">.t-subheading<br>xl · 500</span><span class="t-subheading">Repositórios</span></div>
+          <div class="specimen"><span class="specimen__meta">.t-lead<br>lg · 400</span><span class="t-lead">O Jev responde perguntas fechadas sobre cada issue.</span></div>
+          <div class="specimen"><span class="specimen__meta">.t-body<br>md · 400</span><span class="t-body">A faixa “sem ação” só abre quando a precisão estimada passa de 90%.</span></div>
+          <div class="specimen"><span class="specimen__meta">.t-label<br>2xs · 500 · +0,08em</span><span class="t-label">Espectro de P(sem ação)</span></div>
+          <div class="specimen"><span class="specimen__meta">.t-num<br>Geist Mono · tnum</span><span class="t-num" style="font-size:var(--text-xl)">#351472 · 0,97 · jev-1.14.0</span></div>
+        </div>
+      </section>
+
+      <section id="espaco">
+        <h2 class="t-heading">Espaço e forma</h2>
+        <p class="t-body ds__intro">Espaço em passos de 4 px. Raio pequeno em controles e chips, grande em painéis, pílula em botões e faixas. Elevação é quase só contorno: uma linha de 1 px por dentro e sombra curta.</p>
+        <div class="card" id="space-scale"></div>
+        <h3 class="t-label">Raio</h3>
+        <div class="cluster" style="--cluster-gap:var(--space-4)">
+          <div class="radius-box" style="--r:var(--radius-xs)">xs · 4</div>
+          <div class="radius-box" style="--r:var(--radius-sm)">sm · 6</div>
+          <div class="radius-box" style="--r:var(--radius-md)">md · 10</div>
+          <div class="radius-box" style="--r:var(--radius-lg)">lg · 16</div>
+          <div class="radius-box" style="--r:var(--radius-xl)">xl · 24</div>
+          <div class="radius-box" style="--r:var(--radius-pill)">pill</div>
+        </div>
+        <h3 class="t-label">Malha e marcas de registro</h3>
+        <div class="card marks" style="min-height:140px;display:grid;place-items:center">
+          <i class="mark mark--tl"></i><i class="mark mark--tr"></i><i class="mark mark--bl"></i><i class="mark mark--br"></i>
+          <p class="t-body" style="text-align:center;max-width:44ch">O fundo das páginas tem uma malha de 64 px que some para baixo (<code>.has-grid</code>). Painéis de destaque ganham marcas “+” nos cantos (<code>.marks</code> + <code>.mark--tl</code> …).</p>
+        </div>
+      </section>
+
+      <section id="movimento">
+        <h2 class="t-heading">Movimento</h2>
+        <p class="t-body ds__intro">Saídas rápidas e firmes (<code>--ease-out</code>), nada quica além do interruptor. Conteúdo entra com desfoque curto ao rolar (<code>[data-reveal]</code>). Com “reduzir movimento” ligado no sistema, todas as durações viram zero.</p>
+        <div class="stack" id="motion-demos"></div>
+        <div class="cluster" style="margin-top:var(--space-4)"><button class="btn btn--secondary btn--sm" type="button" id="motion-play">Tocar de novo</button></div>
+      </section>
+
+      <section id="componentes">
+        <h2 class="t-heading">Ações</h2>
+        <p class="t-body ds__intro">Botões em pílula. Um primário por vista, no máximo. O ponto (<code>.btn__dot</code>) marca a ação que leva para outro lugar.</p>
+        <div class="demo">
+          <div class="demo__stage">
+            <button class="btn btn--primary">Primário <span class="btn__dot"></span></button>
+            <button class="btn btn--secondary">Secundário</button>
+            <button class="btn btn--ghost">Fantasma</button>
+            <button class="btn btn--inverse">Inverso</button>
+            <button class="btn btn--secondary btn--sm">Pequeno</button>
+            <button class="btn btn--primary btn--lg">Grande</button>
+            <button class="btn btn--secondary" disabled>Desligado</button>
+            <span class="kbd">/</span> <span class="kbd">Esc</span>
+          </div>
+<pre class="demo__code">&lt;button class="btn btn--primary"&gt;Primário &lt;span class="btn__dot"&gt;&lt;/span&gt;&lt;/button&gt;
+&lt;button class="btn btn--secondary btn--sm"&gt;Pequeno&lt;/button&gt;
+&lt;span class="kbd"&gt;/&lt;/span&gt;</pre>
+        </div>
+      </section>
+
+      <section id="vocabulario">
+        <h2 class="t-heading">Faixa, severidade, motivo</h2>
+        <p class="t-body ds__intro">O vocabulário do produto, um componente por campo de <code>queue.json</code>. Os nomes são sempre os mesmos, na fila, nas métricas e no relatório.</p>
+        <div class="demo">
+          <div class="demo__stage demo__stage--col">
+            <div class="cluster" data-render="bands"></div>
+            <div class="cluster" data-render="severities"></div>
+            <div class="cluster" data-render="reasons"></div>
+            <div class="cluster">
+              <span class="fresh">coletado há 3 horas</span><span class="fresh fresh--warn">coletado há 30 horas</span><span class="fresh fresh--stale">coletado há 3 dias</span>
+              <span class="chip">kind:bug</span><span class="chip chip--mono">cal-1</span>
+            </div>
+          </div>
+<pre class="demo__code">band:      &lt;span class="band band--attention|band--review|band--noaction"&gt;…&lt;/span&gt;
+severity:  sevTag("critical")   → .sev.sev--critical com 4 barras + texto
+reason:    reasonTag("needs_info") → .reason com ícone + texto
+frescor:   &lt;span class="fresh fresh--warn"&gt;coletado há 30 horas&lt;/span&gt;</pre>
+        </div>
+      </section>
+
+      <section id="probabilidade">
+        <h2 class="t-heading">Probabilidade</h2>
+        <p class="t-body ds__intro">A régua de P(sem ação) vai do cobalto (precisa de ação) ao cinza (sem ação), com graduação a cada 0,25. Sem P, a régua fica tracejada. As contribuições do calibrador são barras divergentes: à direita aumentam P, à esquerda diminuem.</p>
+        <div class="demo">
+          <div class="demo__stage demo__stage--col" data-render="pmeters"></div>
+<pre class="demo__code">pMeter(0.97)                  → régua compacta (72 px) + valor
+pMeter(null)                  → régua tracejada + "—"
+pMeter(0.47, { large: true }) → régua larga, para o detalhe
+contributions(item.contributions)</pre>
+        </div>
+        <h3 class="t-label">Espectro</h3>
+        <p class="t-body">Na fila, o espectro desenha cada issue com P como um ponto no eixo 0–1, colorido pela faixa. A altura só evita sobreposição. Ele responde aos filtros, e os pontos assentam no lugar quando a página abre.</p>
+      </section>
+
+      <section id="controles">
+        <h2 class="t-heading">Controles</h2>
+        <p class="t-body ds__intro">Busca como barra de comando (atalho <span class="kbd">/</span>), faixa como controle segmentado, filtros secundários como seleção e interruptor.</p>
+        <div class="demo">
+          <div class="demo__stage demo__stage--col">
+            <label class="command"><span class="visually-hidden">Buscar</span><span data-icon="search"></span><input type="search" placeholder="Buscar por título, #número ou label"><span class="kbd">/</span></label>
+            <div class="cluster" style="--cluster-gap:var(--space-3)">
+              <div class="segmented" role="radiogroup" aria-label="Exemplo de faixa">
+                <input type="radio" name="ex-band" id="ex-a" checked><label for="ex-a">Todas <span class="count">5.688</span></label>
+                <input type="radio" name="ex-band" id="ex-b"><label for="ex-b">Atenção <span class="count">0</span></label>
+                <input type="radio" name="ex-band" id="ex-c"><label for="ex-c">Revisão <span class="count">5.389</span></label>
+                <input type="radio" name="ex-band" id="ex-d"><label for="ex-d">Sem ação <span class="count">299</span></label>
+              </div>
+              <select class="select" aria-label="Exemplo de seleção"><option>Todos os repositórios</option></select>
+              <label class="toggle"><input type="checkbox" checked> Severidade alta em “sem ação”</label>
+            </div>
+          </div>
+<pre class="demo__code">&lt;label class="command"&gt;…&lt;input type="search"&gt;&lt;span class="kbd"&gt;/&lt;/span&gt;&lt;/label&gt;
+&lt;div class="segmented" role="radiogroup"&gt;&lt;input type="radio" id="a"&gt;&lt;label for="a"&gt;…&lt;/label&gt;…&lt;/div&gt;
+&lt;label class="toggle"&gt;&lt;input type="checkbox"&gt; …&lt;/label&gt;</pre>
+        </div>
+      </section>
+
+      <section id="superficies">
+        <h2 class="t-heading">Superfícies</h2>
+        <p class="t-body ds__intro">Cartão (<code>.card</code>), número da fila (<code>.stat</code>, também é filtro), repositório (<code>.repo</code>) e métrica (<code>.metric</code>, com traço de referência). <code>.spotlight</code> acende um holofote sob o cursor.</p>
+        <div class="grid-auto" style="--min:15rem" data-render="surfaces"></div>
+      </section>
+
+      <section id="item">
+        <h2 class="t-heading">Item da fila</h2>
+        <p class="t-body ds__intro">Um <code>&lt;details&gt;</code>: a linha resume (repositório, número, título, labels; à direita severidade, motivo, P e faixa) e o detalhe explica (evidência, datas, régua larga e contribuições). O fio colorido à esquerda marca severidade alta ou crítica. Abra o exemplo.</p>
+        <div class="queue" data-render="issues"></div>
+      </section>
+
+      <section id="estados">
+        <h2 class="t-heading">Estados</h2>
+        <p class="t-body ds__intro">Avisos (<code>.callout</code>), vazio (<code>.empty</code>) e carregando (<code>.skeleton</code>). Um estado vazio sempre diz o que fazer em seguida.</p>
+        <div class="stack">
+          <div class="callout"><span data-icon="info"></span><div><strong>Informação.</strong> O agendamento do Actions pode atrasar: a coleta seguinte recupera tudo.</div></div>
+          <div class="callout callout--warn"><span data-icon="warn"></span><div><strong>Severidade alta numa issue provavelmente sem ação.</strong> Confira antes de fechar.</div></div>
+          <div class="callout callout--danger"><span data-icon="warn"></span><div><strong>Coleta atrasada.</strong> A última coleta deste repositório foi há mais de 36 horas.</div></div>
+          <div class="card card--flush"><div class="empty"><span data-icon="inbox" class="empty__icon"></span><div class="empty__title">Nada em “Atenção primeiro” por enquanto</div><p>Esta faixa só recebe issues quando o calibrador consegue ≥ 90% de precisão para “com ação”.</p><button class="btn btn--secondary btn--sm">Ver revisão humana</button></div></div>
+          <div class="card stack" style="--stack-gap:var(--space-2)"><span class="skeleton" style="height:12px;width:30%"></span><span class="skeleton" style="height:16px;width:70%"></span><span class="skeleton" style="height:16px;width:45%"></span></div>
+        </div>
+      </section>
+
+      <section id="escrita">
+        <h2 class="t-heading">Escrita</h2>
+        <p class="t-body ds__intro">Português do Brasil, frase curta, verbo no presente.</p>
+        <table class="ref-table">
+          <thead><tr><th>Regra</th><th>Assim</th><th>Não assim</th></tr></thead>
+          <tbody>
+            <tr><td>Nome das faixas</td><td>Atenção primeiro · Revisão humana · Provavelmente sem ação</td><td>attention, P1, spam, ignorar</td></tr>
+            <tr><td>Probabilidade</td><td>P(sem ação) = 0,97</td><td>97% de certeza, “quase certo”</td></tr>
+            <tr><td>Números</td><td>5.688 · 0,82 · 06 de dez. de 2026</td><td>5,688 · 0.82 · 12/06/2026</td></tr>
+            <tr><td>Motivo</td><td>Falta informação · Dúvida de uso · Duplicata · Fora do escopo</td><td>needs_info, “issue ruim”</td></tr>
+            <tr><td>Sem dado</td><td>“—” e uma frase dizendo por quê</td><td>0, vazio sem explicação</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="acessibilidade">
+        <h2 class="t-heading">Acessibilidade</h2>
+        <ul class="issue__evidence">
+          <li>Texto de corpo com contraste AA nos dois temas; o rótulo mais fraco (<code>--fg-subtle</code>) também passa AA sobre o fundo.</li>
+          <li>Faixa, severidade e frescor nunca dependem só de cor: sempre vêm com texto (e a severidade com barras de altura crescente).</li>
+          <li>Foco visível em tudo que é clicável (<code>--focus-ring</code>, anel cobalto com folga).</li>
+          <li>A fila funciona no teclado: <span class="kbd">/</span> busca, <span class="kbd">Esc</span> limpa, <span class="kbd">Enter</span> abre o item.</li>
+          <li>“Reduzir movimento” zera as durações, para o pulso da faixa e mostra o espectro pronto.</li>
+          <li>O espectro é um <code>canvas</code> com descrição; os mesmos números estão nos contadores e na lista.</li>
+        </ul>
+      </section>
+    </main>
+  </div>
+
+  <footer class="footer">
+    <div class="container split">
+      <p>Sinal v1 · SAD v3 · IF1006 (CIn-UFPE).</p>
+      <p>Fontes Geist e Geist Mono sob <a href="assets/fonts/OFL.txt">SIL Open Font License 1.1</a>.</p>
+    </div>
+  </footer>
+</body>
+</html>

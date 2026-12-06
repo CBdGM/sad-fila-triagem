@@ -24,6 +24,7 @@ baselines/      baselines da Fase 1: heurística e TF-IDF contra o Jev (python -
 calibrator/     calibrador: P(sem ação), faixa e motivo (python -m calibrator)
 calibrators/    modelos treinados do calibrador, um JSON por repositório
 docs/resultados/ relatórios gerados (baselines)
+site/           site estático da fila e o design system Sinal (copiado pela publicação)
 contracts/      formato de cada arquivo trocado entre as equipes (JSON Schema + exemplos)
 openspec/       requisitos e mudanças no formato do OpenSpec
   specs/        o sistema como está (fonte da verdade)
@@ -31,7 +32,7 @@ openspec/       requisitos e mudanças no formato do OpenSpec
 tests/          testes (sem rede)
 ```
 
-Ainda por vir, conforme as fases: avaliação final e o site da fila.
+Ainda por vir, conforme as fases: avaliação final.
 
 ## Coletor
 
@@ -148,6 +149,8 @@ Depois de atualizar o branch `data`, o job diário monta e publica no GitHub Pag
 
 - https://cbdgm.github.io/sad-fila-triagem/queue.json — a fila (`contracts/queue.schema.json`)
 - https://cbdgm.github.io/sad-fila-triagem/metrics.json — as métricas (`contracts/metrics.schema.json`)
+- https://cbdgm.github.io/sad-fila-triagem/ — o site da fila (`site/`), que lê os dois arquivos acima
+- https://cbdgm.github.io/sad-fila-triagem/design-system.html — o design system Sinal ([`docs/design-system.md`](docs/design-system.md))
 
 Entram as issues abertas que já têm previsão do Jev. Para os repositórios com artefato em `calibrators/`,
 cada uma recebe P(sem ação), faixa, motivo, contribuições e evidência do calibrador; nos demais (e em
@@ -162,6 +165,10 @@ nada é publicado e o site anterior continua.
 git worktree add ../sad-fila-data data                               # uma vez
 .venv/bin/python -m publisher --data-dir ../sad-fila-data/data --out public   # --calibrators-dir calibrators
 ```
+
+A publicação copia `site/` (a fila, o design system e `assets/`) para a pasta de saída depois de validar os
+JSONs. Para ver o site com os dados: `python3 -m http.server -d public 8000`. O site é só HTML, CSS e módulos ES,
+sem build; fontes e scripts são servidos pelo próprio site (nada de CDN).
 
 ## Auditoria diária
 

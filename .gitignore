@@ -169,8 +169,7 @@ conda-meta/
 # Rope project settings
 .ropeproject
 
-# mkdocs/Zensical documentation
-/site
+# mkdocs/Zensical documentation: o projeto não usa mkdocs, e site/ é o site da fila (versionado)
 
 # mypy
 .mypy_cache/

@@ -1,0 +1,328 @@
+/*
+ * Sinal — tokens do design system da fila de triagem (SAD v3).
+ *
+ * Três camadas:
+ *   1. Primitivos (--sinal-*): a paleta crua, a escala de tipo, espaço, raio e movimento. Não use direto nos
+ *      componentes.
+ *   2. Semânticos (--bg, --fg, --line, --accent...): o que cada cor significa. Mudam com o tema.
+ *   3. Domínio (--band-*, --sev-*, --fresh-*): as faixas da fila, a severidade do Jev e o frescor dos dados.
+ *      São o vocabulário do produto; um componente novo deve usar esta camada sempre que puder.
+ *
+ * Tema escuro é o padrão. O claro vem de prefers-color-scheme ou de [data-theme="light"] no <html>;
+ * [data-theme="dark"] força o escuro.
+ */
+
+/* ---------- Fontes (auto-hospedadas, SIL OFL 1.1, ver fonts/OFL.txt) ---------- */
+@font-face {
+  font-family: "Geist";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("../fonts/geist-latin-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Geist";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("../fonts/geist-latin-ext-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+1EF2-1EFF,
+    U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Geist Mono";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("../fonts/geist-mono-latin-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Geist Mono";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("../fonts/geist-mono-latin-ext-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+1EF2-1EFF,
+    U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+:root {
+  /* ---------- 1. Primitivos ---------- */
+
+  /* Tinta: neutro frio, levemente puxado para o cobalto (matiz 270) para casar com o acento. */
+  --sinal-ink-0: #09090b;
+  --sinal-ink-50: #0e0e12;
+  --sinal-ink-100: #131318;
+  --sinal-ink-150: #18181f;
+  --sinal-ink-200: #1f1f27;
+  --sinal-ink-300: #2b2b35;
+  --sinal-ink-400: #3c3c48;
+  --sinal-ink-500: #5a5a68;
+  --sinal-ink-600: #8a8a99;
+  --sinal-ink-700: #adadba;
+  --sinal-ink-800: #d6d7e3;
+  --sinal-ink-850: #e4e5f0;
+  --sinal-ink-900: #f0f1fa;
+  --sinal-ink-1000: #ffffff;
+
+  /* Cobalto: a cor da assinatura e do "humano no circuito". */
+  --sinal-cobalt-200: #b9c1ff;
+  --sinal-cobalt-300: #8e9bff;
+  --sinal-cobalt-400: #5f70ff;
+  --sinal-cobalt-500: #3348ff;
+  --sinal-cobalt-600: #2234e6;
+  --sinal-cobalt-700: #1a27b0;
+
+  /* Sinal: laranja quente, só para o que pede atenção. */
+  --sinal-signal-300: #ffb08a;
+  --sinal-signal-400: #ff8552;
+  --sinal-signal-500: #ff6424;
+  --sinal-signal-600: #e04d10;
+
+  /* Severidade e estado. */
+  --sinal-red-400: #ff6b6b;
+  --sinal-red-600: #d93636;
+  --sinal-amber-400: #f6c650;
+  --sinal-amber-600: #b98a12;
+  --sinal-green-400: #44d99a;
+  --sinal-green-600: #138a59;
+
+  /* Tipografia. */
+  --font-sans: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
+
+  --text-2xs: 0.6875rem;  /* 11 · rótulos em caixa alta */
+  --text-xs: 0.75rem;     /* 12 · metadados */
+  --text-sm: 0.8125rem;   /* 13 · chips, tabela */
+  --text-md: 0.875rem;    /* 14 · corpo do app */
+  --text-lg: 1rem;        /* 16 · corpo de leitura */
+  --text-xl: 1.25rem;     /* 20 · título de bloco */
+  --text-2xl: 1.5rem;     /* 24 */
+  --text-3xl: 2rem;       /* 32 · números grandes */
+  --text-4xl: clamp(2.25rem, 1.6rem + 2.6vw, 3.5rem);   /* título de página */
+  --text-5xl: clamp(2.75rem, 1.8rem + 4.2vw, 5rem);     /* display */
+
+  --leading-tight: 1.05;
+  --leading-snug: 1.25;
+  --leading-body: 1.5;
+
+  --tracking-display: -0.045em;  /* títulos grandes, bem fechados */
+  --tracking-heading: -0.02em;
+  --tracking-body: -0.006em;
+  --tracking-label: 0.08em;      /* rótulos em caixa alta, abertos */
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+
+  /* Espaço: base 4 px. */
+  --space-0: 0;
+  --space-px: 1px;
+  --space-0-5: 0.125rem;
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-24: 6rem;
+
+  /* Raio. */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-pill: 999px;
+
+  /* Movimento: saídas rápidas, entradas um pouco mais longas. */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+  --dur-instant: 90ms;
+  --dur-fast: 160ms;
+  --dur-base: 240ms;
+  --dur-slow: 420ms;
+  --dur-reveal: 640ms;
+
+  /* Layout. */
+  --container: 76rem;
+  --container-narrow: 46rem;
+  --grid-cell: 64px;  /* malha de fundo */
+  --z-sticky: 20;
+  --z-overlay: 40;
+  --z-toast: 60;
+
+  /* ---------- 2. Semânticos (tema escuro, padrão) ---------- */
+  color-scheme: dark;
+
+  --bg: var(--sinal-ink-0);
+  --bg-raised: var(--sinal-ink-100);
+  --bg-sunken: #060608;
+  --bg-hover: var(--sinal-ink-150);
+  --bg-active: var(--sinal-ink-200);
+  --bg-inverse: var(--sinal-ink-900);
+
+  --fg: var(--sinal-ink-900);
+  --fg-muted: var(--sinal-ink-700);
+  --fg-subtle: var(--sinal-ink-600);
+  --fg-faint: var(--sinal-ink-500);
+  --fg-inverse: var(--sinal-ink-0);
+
+  --line: var(--sinal-ink-200);
+  --line-strong: var(--sinal-ink-300);
+  --line-grid: rgb(255 255 255 / 0.045);
+
+  --accent: var(--sinal-cobalt-500);
+  --accent-hover: var(--sinal-cobalt-400);
+  --accent-fg: var(--sinal-ink-1000);
+  --accent-text: var(--sinal-cobalt-300);
+  --accent-soft: rgb(51 72 255 / 0.14);
+  --accent-glow: rgb(51 72 255 / 0.45);
+
+  --focus-ring: 0 0 0 2px var(--bg), 0 0 0 4px var(--sinal-cobalt-400);
+
+  --shadow-sm: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-md: 0 1px 0 rgb(255 255 255 / 0.05) inset, 0 8px 24px -8px rgb(0 0 0 / 0.6);
+  --shadow-lg: 0 1px 0 rgb(255 255 255 / 0.06) inset, 0 24px 64px -16px rgb(0 0 0 / 0.75);
+
+  --surface-glass: rgb(19 19 24 / 0.72);
+  --blur-glass: saturate(160%) blur(14px);
+
+  /* ---------- 3. Domínio ---------- */
+
+  /* Faixas da fila (contracts/queue.schema.json → band). */
+  --band-attention: var(--sinal-signal-500);
+  --band-attention-text: var(--sinal-signal-300);
+  --band-attention-soft: rgb(255 100 36 / 0.13);
+  --band-review: var(--sinal-cobalt-500);
+  --band-review-text: var(--sinal-cobalt-300);
+  --band-review-soft: rgb(51 72 255 / 0.14);
+  --band-noaction: var(--sinal-ink-500);
+  --band-noaction-text: var(--sinal-ink-700);
+  --band-noaction-soft: rgb(138 138 153 / 0.12);
+
+  /* Severidade do Jev (contracts/queue.schema.json → severity). */
+  --sev-critical: var(--sinal-red-400);
+  --sev-high: var(--sinal-signal-400);
+  --sev-medium: var(--sinal-amber-400);
+  --sev-low: var(--sinal-ink-600);
+
+  /* Frescor da coleta (a auditoria avisa a partir de 36 h). */
+  --fresh-ok: var(--sinal-green-400);
+  --fresh-warn: var(--sinal-amber-400);
+  --fresh-stale: var(--sinal-red-400);
+
+  /* P(sem ação): do cobalto (precisa de ação) ao cinza (provavelmente sem ação). */
+  --p-gradient: linear-gradient(90deg, var(--sinal-cobalt-500), var(--sinal-cobalt-300) 45%, var(--sinal-ink-600));
+}
+
+/* ---------- Tema claro ---------- */
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    color-scheme: light;
+    --bg: var(--sinal-ink-900);
+    --bg-raised: var(--sinal-ink-1000);
+    --bg-sunken: var(--sinal-ink-850);
+    --bg-hover: #e8e9f5;
+    --bg-active: #dfe0ef;
+    --bg-inverse: var(--sinal-ink-0);
+    --fg: var(--sinal-ink-0);
+    --fg-muted: #3a3a46;
+    --fg-subtle: #5d5d6c;
+    --fg-faint: #7c7c8c;
+    --fg-inverse: var(--sinal-ink-900);
+    --line: #dcdeec;
+    --line-strong: #c9cbdd;
+    --line-grid: rgb(9 9 11 / 0.06);
+    --accent: var(--sinal-cobalt-600);
+    --accent-hover: var(--sinal-cobalt-500);
+    --accent-text: var(--sinal-cobalt-600);
+    --accent-soft: rgb(34 52 230 / 0.09);
+    --accent-glow: rgb(34 52 230 / 0.3);
+    --focus-ring: 0 0 0 2px var(--bg), 0 0 0 4px var(--sinal-cobalt-500);
+    --shadow-sm: 0 1px 2px rgb(16 18 40 / 0.06);
+    --shadow-md: 0 8px 24px -10px rgb(16 18 40 / 0.18);
+    --shadow-lg: 0 24px 64px -20px rgb(16 18 40 / 0.25);
+    --surface-glass: rgb(240 241 250 / 0.78);
+    --band-attention: var(--sinal-signal-600);
+    --band-attention-text: #b33a08;
+    --band-attention-soft: rgb(224 77 16 / 0.1);
+    --band-review: var(--sinal-cobalt-600);
+    --band-review-text: var(--sinal-cobalt-600);
+    --band-review-soft: rgb(34 52 230 / 0.08);
+    --band-noaction: #8a8a99;
+    --band-noaction-text: #4e4e5c;
+    --band-noaction-soft: rgb(90 90 104 / 0.1);
+    --sev-critical: var(--sinal-red-600);
+    --sev-high: var(--sinal-signal-600);
+    --sev-medium: var(--sinal-amber-600);
+    --sev-low: #7c7c8c;
+    --fresh-ok: var(--sinal-green-600);
+    --fresh-warn: var(--sinal-amber-600);
+    --fresh-stale: var(--sinal-red-600);
+    --p-gradient: linear-gradient(90deg, var(--sinal-cobalt-600), var(--sinal-cobalt-400) 45%, #a3a3b3);
+  }
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: var(--sinal-ink-900);
+  --bg-raised: var(--sinal-ink-1000);
+  --bg-sunken: var(--sinal-ink-850);
+  --bg-hover: #e8e9f5;
+  --bg-active: #dfe0ef;
+  --bg-inverse: var(--sinal-ink-0);
+  --fg: var(--sinal-ink-0);
+  --fg-muted: #3a3a46;
+  --fg-subtle: #5d5d6c;
+  --fg-faint: #7c7c8c;
+  --fg-inverse: var(--sinal-ink-900);
+  --line: #dcdeec;
+  --line-strong: #c9cbdd;
+  --line-grid: rgb(9 9 11 / 0.06);
+  --accent: var(--sinal-cobalt-600);
+  --accent-hover: var(--sinal-cobalt-500);
+  --accent-text: var(--sinal-cobalt-600);
+  --accent-soft: rgb(34 52 230 / 0.09);
+  --accent-glow: rgb(34 52 230 / 0.3);
+  --focus-ring: 0 0 0 2px var(--bg), 0 0 0 4px var(--sinal-cobalt-500);
+  --shadow-sm: 0 1px 2px rgb(16 18 40 / 0.06);
+  --shadow-md: 0 8px 24px -10px rgb(16 18 40 / 0.18);
+  --shadow-lg: 0 24px 64px -20px rgb(16 18 40 / 0.25);
+  --surface-glass: rgb(240 241 250 / 0.78);
+  --band-attention: var(--sinal-signal-600);
+  --band-attention-text: #b33a08;
+  --band-attention-soft: rgb(224 77 16 / 0.1);
+  --band-review: var(--sinal-cobalt-600);
+  --band-review-text: var(--sinal-cobalt-600);
+  --band-review-soft: rgb(34 52 230 / 0.08);
+  --band-noaction: #8a8a99;
+  --band-noaction-text: #4e4e5c;
+  --band-noaction-soft: rgb(90 90 104 / 0.1);
+  --sev-critical: var(--sinal-red-600);
+  --sev-high: var(--sinal-signal-600);
+  --sev-medium: var(--sinal-amber-600);
+  --sev-low: #7c7c8c;
+  --fresh-ok: var(--sinal-green-600);
+  --fresh-warn: var(--sinal-amber-600);
+  --fresh-stale: var(--sinal-red-600);
+  --p-gradient: linear-gradient(90deg, var(--sinal-cobalt-600), var(--sinal-cobalt-400) 45%, #a3a3b3);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-instant: 0ms;
+    --dur-fast: 0ms;
+    --dur-base: 0ms;
+    --dur-slow: 0ms;
+    --dur-reveal: 0ms;
+  }
+}
