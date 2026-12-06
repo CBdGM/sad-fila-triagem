@@ -291,3 +291,44 @@ def test_regua_que_nao_melhora_na_validacao_e_descartada():
     ruim = {**rc, "slope": 3.0, "intercept": 4.0}                                  # régua que estraga as probabilidades
     out = model.keep_if_better(ruim, z[2000:], y[2000:])
     assert out["applied"] is False and out["slope"] == 1.0 and "não melhorou" in out["note"]
+
+
+# ---------- chamada B (in_scope)
+
+def test_in_scope_ausente_vira_none_no_vetor():
+    names = features.SETS["jev+escopo"]
+    assert features.vector(names, answers())[-1] is None
+    assert features.vector(names, {**answers(), "in_scope": 0.3})[-1] == 0.3
+
+
+def test_treino_com_escopo_exige_a_chamada_b_em_todas(tmp_path):
+    _repo_data(tmp_path / "data")
+    (tmp_path / "data" / "o__r" / "scope.md").write_text("Um projeto de teste.", encoding="utf-8")
+    from calibrator.train import NotEnoughData, train_repo
+    with pytest.raises(NotEnoughData, match="sem chamada B"):
+        train_repo(tmp_path / "data", "o/r", "jev-1.14.0", "auto", NOW)
+    # sem cartão, "auto" treina só com a chamada A
+    (tmp_path / "data" / "o__r" / "scope.md").unlink()
+    art, _, _ = train_repo(tmp_path / "data", "o/r", "jev-1.14.0", "auto", NOW)
+    assert "in_scope" not in art["features"] and "scope_card_sha256" not in art["data"]
+
+
+def test_treino_com_escopo_usa_in_scope_e_grava_o_cartao(tmp_path):
+    _repo_data(tmp_path / "data")
+    folder = tmp_path / "data" / "o__r"
+    (folder / "scope.md").write_text("Um projeto de teste.", encoding="utf-8")
+    import hashlib
+    sha = hashlib.sha256("Um projeto de teste.".encode()).hexdigest()
+    preds = [json.loads(line) for line in (folder / "predictions.jsonl").read_text().splitlines()]
+    extra = []
+    for p in preds:  # chamada B gravada depois, como linha nova com o mesmo texto e versões
+        q = json.loads(json.dumps(p))
+        q["first_seen"] = False
+        q["versions"]["scope_card_sha256"] = sha
+        q["answers"]["in_scope"] = 0.2 if p["answers"]["is_defect"] < 0.5 else 0.9
+        extra.append(q)
+    (folder / "predictions.jsonl").write_text("".join(json.dumps(p) + "\n" for p in preds + extra))
+    from calibrator.train import train_repo
+    art, _, _ = train_repo(tmp_path / "data", "o/r", "jev-1.14.0", "auto", NOW)
+    assert art["features"][-1] == "in_scope" and art["data"]["scope_card_sha256"] == sha
+    assert art["coef"][-1] < 0  # no escopo → menos chance de fechar sem ação

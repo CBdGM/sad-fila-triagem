@@ -49,6 +49,7 @@
           "enough_info",
           "usage_question",
           "severity_expected",
+          "in_scope",
           "text_log_words",
           "text_short",
           "text_stack_trace",
@@ -181,6 +182,11 @@
         },
         "test_period": {
           "$ref": "#/$defs/period"
+        },
+        "scope_card_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "description": "Hash do cartão de escopo usado na chamada B das issues de treino (quando in_scope está em features). Na fila, in_scope de outro cartão não é usado."
         }
       }
     },

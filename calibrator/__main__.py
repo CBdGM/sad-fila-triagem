@@ -31,8 +31,9 @@ def main(argv=None, *, now=None):
     ap.add_argument("--data-dir", required=True, help="pasta data do branch data")
     ap.add_argument("--config", default="repos.yaml")
     ap.add_argument("--repo", action="append", help="repositório (repita; padrão: os 3 principais)")
-    ap.add_argument("--features", choices=sorted(SETS), default="jev",
-                    help="jev (padrão, como na proposta) ou jev+texto (acrescenta sinais do texto)")
+    ap.add_argument("--features", choices=sorted(SETS) + ["auto"], default="auto",
+                    help="auto (padrão: jev+escopo onde há cartão de escopo, jev nos demais), jev, jev+escopo "
+                         "ou jev+texto (acrescenta sinais do texto)")
     ap.add_argument("--models-dir", default="calibrators", help="onde gravar os artefatos (padrão: calibrators)")
     ap.add_argument("--report-dir", default="docs/resultados", help="onde gravar o relatório")
     args = ap.parse_args(argv)

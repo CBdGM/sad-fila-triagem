@@ -183,9 +183,7 @@ def draft(client, repo, docs, model=DRAFT_MODEL):
 
 # ------------------------------------------------------------------------------------------------ chamada B
 
-def state(repo, card, text):
-    """Estado da chamada B: cartão de escopo + issue, num texto só."""
-    return f"PROJECT SCOPE ({repo}):\n{card}\n\nISSUE:\n{text}"
+from evaluator.scope import state  # noqa: E402  (mesmo estado da chamada B no job)
 
 
 def read_cache(path):
@@ -235,19 +233,7 @@ def ask_all(items, cards, cache_path, model, workers=4):
     return cache
 
 
-def ask_fitting(ask, text, tries=4):
-    """Chama `ask(text)`; se o Jev recusar por tamanho (max_tokens_exceeded), corta o texto pela metade e tenta
-    de novo, até `tries` vezes. Devolve (respostas, procedência, caracteres enviados)."""
-    from evaluator import jev
-    for _ in range(tries):
-        try:
-            raw, prov = ask(text)
-            return raw, prov, len(text)
-        except jev.JevError as err:
-            if "max_tokens_exceeded" not in str(err):
-                raise
-            text = text[:len(text) // 2]
-    raise jev.JevError(f"max_tokens_exceeded mesmo com o texto cortado para {len(text)} caracteres")
+from evaluator.scope import ask_fitting  # noqa: E402  (mesmo corte por tamanho do job)
 
 
 # ------------------------------------------------------------------------------------------------ medição

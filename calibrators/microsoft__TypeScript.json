@@ -1,46 +1,50 @@
 {
  "schema_version": 1,
- "version": "cal-1",
+ "version": "cal-2",
  "repo": "microsoft/TypeScript",
- "trained_at": "2026-12-04T13:45:58Z",
+ "trained_at": "2026-12-06T19:12:35Z",
  "features": [
   "is_defect",
   "actionable",
   "enough_info",
   "usage_question",
-  "severity_expected"
+  "severity_expected",
+  "in_scope"
  ],
  "scaler": {
   "mean": [
-   0.7006761565836299,
-   0.6238434163701069,
-   0.6252669039145912,
-   0.0667971530249109,
-   1.2120640569395011
+   0.7014028776978418,
+   0.6262949640287773,
+   0.6267266187050361,
+   0.06593525179856102,
+   1.2115107913669059,
+   0.7701438848920861
   ],
   "scale": [
-   0.2930947372756462,
-   0.162062431517378,
-   0.29452661204648645,
-   0.08969536100317038,
-   0.7185151822133516
+   0.29405471568920116,
+   0.1616204343354604,
+   0.29404962889871705,
+   0.08918307971219094,
+   0.7224169202877786,
+   0.1959940008313675
   ]
  },
  "coef": [
-  -0.024970891367414736,
-  -0.7512392434601017,
-  0.6704986556159518,
-  0.4523602405443022,
-  -0.2969289087625934
+  0.13716763354310138,
+  -0.6187783392796194,
+  0.6536929901962503,
+  0.3575279975104692,
+  -0.2499168551640287,
+  -0.47280331414401583
  ],
- "intercept": 0.3012915222698597,
+ "intercept": 0.309820009736567,
  "recalibration": {
   "method": "platt",
   "slope": 1.0,
   "intercept": 0.0,
-  "n": 47,
+  "n": 46,
   "applied": false,
-  "note": "dados insuficientes (47 issues; mínimo 100, com as duas classes)"
+  "note": "dados insuficientes (46 issues; mínimo 100, com as duas classes)"
  },
  "cuts": {
   "attention_max": 0.0,
@@ -53,29 +57,30 @@
   "questions": "q1",
   "cleaning": "clean-1",
   "model": "jev-1.14.0",
-  "window_start": "2026-06-03T17:29:36Z",
-  "n_train": 281,
-  "n_calibration": 94,
-  "n_test": 94,
+  "window_start": "2026-06-06T17:39:16Z",
+  "n_train": 278,
+  "n_calibration": 93,
+  "n_test": 93,
   "train_period": [
    "2015-05-12",
-   "2026-09-11"
+   "2026-09-12"
   ],
   "calibration_period": [
-   "2026-09-11",
+   "2026-09-14",
    "2026-10-13"
   ],
   "test_period": [
-   "2026-10-13",
+   "2026-10-14",
    "2026-12-03"
-  ]
+  ],
+  "scope_card_sha256": "6546302fcf4b6aa4187f8c080d16678a66c2077a13dabca1ef6fdc8060f4bb5f"
  },
  "metrics": {
-  "auc": 0.5645088275237664,
+  "auc": 0.580018501387604,
   "precision_no_action": null,
   "recall_no_action": 0.0,
   "coverage": 0.0,
-  "brier": 0.24666472210254473,
-  "brier_before_recalibration": 0.24666472210254473
+  "brier": 0.2407127989396635,
+  "brier_before_recalibration": 0.2407127989396635
  }
 }
