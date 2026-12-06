@@ -189,3 +189,44 @@ def test_artefatos_versionados_sao_validos():
     for path in arts:
         art = predict.load(path)
         assert path.name == art["repo"].replace("/", "__") + ".json"
+
+
+# ---------- chamada B (in_scope)
+
+CARD = "a" * 64
+
+
+def scope_artifact():
+    """P sobe quando in_scope é baixo (coef −4 sobre o valor padronizado); as outras variáveis não pesam."""
+    art = artifact()
+    art = {**art, "features": art["features"] + ["in_scope"],
+           "scaler": {"mean": [0.5] * 6, "scale": [0.25] * 6}, "coef": [0, 0, 0, 0, 0, -4.0],
+           "data": {**art["data"], "scope_card_sha256": CARD}}
+    from calibrator import predict
+    predict.check(art)
+    return art
+
+
+def spred(n, in_scope, card=CARD):
+    p = cpred(n, 0.1)
+    p["answers"]["in_scope"] = in_scope
+    if card:
+        p["versions"]["scope_card_sha256"] = card
+    return p
+
+
+def test_fora_do_escopo_vira_motivo_com_evidencia():
+    items, _ = build_items("o/r", issues_of(rec(1)), [spred(1, 0.02)], scope_artifact())
+    (it,) = items
+    assert it["band"] == "likely_no_action" and it["reason"] == "out_of_scope"
+    assert it["evidence"][0]["kind"] == "out_of_scope"
+    assert {"question": "in_scope", "weight": it["contributions"][0]["weight"]} == it["contributions"][0]
+
+
+def test_sem_chamada_b_ou_com_outro_cartao_usa_a_media():
+    art = scope_artifact()
+    sem_b = cpred(1, 0.1)
+    outro = spred(2, 0.02, card="b" * 64)
+    items, _ = build_items("o/r", issues_of(rec(1), rec(2)), [sem_b, outro], art)
+    for it in items:
+        assert it["p_no_action"] == 0.5 and it["band"] == "human_review"

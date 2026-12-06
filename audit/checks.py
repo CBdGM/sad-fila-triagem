@@ -47,7 +47,7 @@ def integrity_errors(issues, outcomes, predictions):
     if dup:
         out.append(f"{dup} desfecho(s) repetido(s)")
     keys = Counter((p["number"], p["body_sha256"], p["versions"]["model"], p["versions"]["questions"],
-                    p["versions"]["cleaning"]) for p in predictions)
+                    p["versions"]["cleaning"], p["versions"].get("scope_card_sha256")) for p in predictions)
     dup = sum(v > 1 for v in keys.values())
     if dup:
         out.append(f"{dup} previsão(ões) repetida(s)")

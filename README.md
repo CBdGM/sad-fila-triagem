@@ -17,7 +17,7 @@ A PoC que deu origem a este projeto está em
 repos.yaml      repositórios observados, labels de fechamento e bots de inatividade
 collector/      coletor incremental de issues (python -m collector)
 outcomes/       desfechos das issues fechadas, o gabarito (python -m outcomes)
-evaluator/      chamada A do Jev sobre as issues (python -m evaluator)
+evaluator/      chamadas A e B do Jev sobre as issues (python -m evaluator)
 publisher/      monta queue.json e metrics.json para o site (python -m publisher)
 audit/          auditoria diária do branch data (python -m audit)
 baselines/      baselines da Fase 1: heurística e TF-IDF contra o Jev (python -m baselines)
@@ -36,7 +36,7 @@ tests/          testes (sem rede)
 
 Os resultados de cada passo, com o antes e o depois, estão no [índice de resultados](docs/resultados/README.md)
 e no [histórico](docs/resultados/historico.md). Os cartões de escopo de cada repositório (chamada B) ficam no
-branch `data`, em `data/<owner__nome>/scope.md`; a chamada B foi medida, mas ainda não roda no job.
+branch `data`, em `data/<owner__nome>/scope.md`; com eles, o job faz também a chamada B (veja "Avaliador (Jev)").
 
 ## Coletor
 
@@ -125,6 +125,11 @@ reproduzir?, é pergunta de uso? e a severidade em 4 níveis.
 - A versão do Jev é o `model` de `repos.yaml` (nunca `jev-latest`). Precisa de `TYPESAFE_API_KEY` no `.env`.
 - Credenciais coladas no texto da issue (tokens do GitHub, Azure DevOps, AWS etc.) viram `[REDACTED]` no
   `input_text` gravado (`evaluator/redact.py`); o Jev recebe o texto original.
+- **Chamada B (escopo):** nos repositórios com cartão de escopo (`data/<owner__nome>/scope.md`, até 300
+  palavras, aprovado pelo grupo), cada issue também recebe a pergunta `in_scope` (perguntas `b1`) com o cartão
+  antes do texto (`evaluator/scope.py`). As duas chamadas vão na mesma linha, com `versions.scope_card_sha256`.
+  Issue que já tem a chamada A para o mesmo texto só recebe a B (a A é reaproveitada, com a procedência
+  original). Se a B falhar, a A é gravada sozinha e a B fica para a próxima execução.
 
 ```bash
 .venv/bin/python -m evaluator --mode backfill --repo microsoft/TypeScript --max 20   # comece pequeno
@@ -209,7 +214,9 @@ Resultados em [`docs/resultados/`](docs/resultados/) (Markdown e JSON no formato
 ## Calibrador
 
 `python -m calibrator` treina, por repositório principal, a regressão logística da proposta sobre as
-respostas do Jev (chamada A) e grava `calibrators/<owner__nome>.json` (contrato `calibrator.schema.json`).
+respostas do Jev e grava `calibrators/<owner__nome>.json` (contrato `calibrator.schema.json`). Versão `cal-2`:
+as 5 respostas da chamada A e, nos repositórios com cartão de escopo, `in_scope` da chamada B (`--features auto`,
+o padrão). Na fila, uma aberta ainda sem a chamada B recebe a média do treino nessa variável.
 
 - **Sem vazamento:** só fechamentos `no_action`/`action` dos últimos 6 meses; 60% mais antigas para treino,
   20% seguintes para a recalibração e os cortes, 20% mais recentes para o teste.

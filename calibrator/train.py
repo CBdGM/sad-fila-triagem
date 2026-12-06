@@ -5,6 +5,8 @@ from evaluator.clean import CLEANING_VERSION
 from evaluator.questions import QUESTIONS_VERSION
 from outcomes.rules import RULES_VERSION
 
+from evaluator import scope
+
 from . import VERSION, cuts, data, features, model
 from .evaluate import evaluate
 
@@ -16,8 +18,19 @@ class NotEnoughData(ValueError):
 
 
 def train_repo(data_dir, repo, jev_model, feature_set="jev", now=None):
+    if feature_set == "auto":
+        feature_set = "jev+escopo" if scope.load_card(data_dir, repo) else "jev"
     names = features.SETS[feature_set]
     examples, start = data.load(data_dir, repo)
+    card = None
+    if "in_scope" in names:
+        card = scope.load_card(data_dir, repo)
+        if card is None:
+            raise NotEnoughData(f"{repo}: in_scope pedido, mas não há cartão de escopo (data/<repo>/scope.md)")
+        missing = [e.number for e in examples if e.answers.get("in_scope") is None]
+        if missing:
+            raise NotEnoughData(f"{repo}: {len(missing)} issues de treino sem chamada B (ex.: {missing[:5]}); "
+                                "rode python -m evaluator --mode backfill antes")
     parts = data.split(examples)
     for name, xs in (("treino", parts.train), ("calibração", parts.calibration), ("teste", parts.test)):
         if len(xs) < MIN_PART or len({e.y for e in xs}) < 2:
@@ -54,6 +67,8 @@ def train_repo(data_dir, repo, jev_model, feature_set="jev", now=None):
             "n_calibration": len(parts.calibration), "n_test": len(parts.test),
             "train_period": data.period(parts.train), "calibration_period": data.period(parts.calibration),
             "test_period": data.period(parts.test)}
+    if card:
+        info["scope_card_sha256"] = card[1]
     metrics = {k: res[k] for k in ("auc", "precision_no_action", "recall_no_action", "coverage", "brier",
                                    "brier_before_recalibration")}
     art = model.build(repo, names, cut, metrics, info, now, mean=mean, scale=scale, coef=coef, intercept=intercept,

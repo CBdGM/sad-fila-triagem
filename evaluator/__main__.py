@@ -1,4 +1,4 @@
-"""Linha de comando do avaliador (chamada A do Jev).
+"""Linha de comando do avaliador (chamadas A e B do Jev; a B só nos repositórios com data/<repo>/scope.md).
 
     python -m evaluator --mode backfill --max 50     # fechadas com desfecho (treino do calibrador)
     python -m evaluator --mode daily                 # abertas
@@ -15,6 +15,7 @@ from dotenv import load_dotenv
 from collector import github, store
 
 from . import jev
+from . import scope
 from .run import BATCH_SIZE, evaluate_repo
 
 
@@ -52,7 +53,7 @@ def main(argv=None, *, make_github=github.session, make_jev=jev.session):
         try:
             res = evaluate_repo(gh, js, repo, cfg["model"], args.data_dir, mode=args.mode,
                                 max_items=args.max, batch_size=args.batch, emit=emit)
-        except (github.GitHubError, jev.JevError, store.ContractError, FileNotFoundError) as e:
+        except (github.GitHubError, jev.JevError, store.ContractError, FileNotFoundError, scope.CardError) as e:
             failed += 1
             print(f"{repo}: FALHOU (previsões já feitas ficaram gravadas). {e}", file=sys.stderr)
             continue
@@ -64,6 +65,9 @@ def _report(repo, res):
     avg = f", média {res['tokens'] // res['added']} por issue" if res["added"] else ""
     lines = [f"{repo}: {res['added']} previsões novas ({res['tokens']} tokens{avg})"
              + (f"; faltam {res['pending_left']} (rode de novo para continuar)" if res["pending_left"] else "")]
+    if res.get("scope") or res.get("scope_failed"):
+        lines.append(f"  chamada B (escopo): {res['scope']}" + (f"; falhou em {len(res['scope_failed'])} (ficam para a próxima): "
+                                                                f"{res['scope_failed'][:10]}" if res["scope_failed"] else ""))
     if res["edited"]:
         lines.append(f"  editadas depois da coleta (rode o coletor antes): {res['edited'][:10]}")
     if res["skipped"]:

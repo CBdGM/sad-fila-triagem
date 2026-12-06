@@ -18,6 +18,7 @@ O [histórico de resultados](historico.md) registra, passo a passo, o antes e o 
 | [llm-forte-2026-12-04.md](llm-forte-2026-12-04.md) | O Jev fica perto de um LLM forte? | Do Haiku sim (VS Code 0,78 contra 0,79); do Sonnet não (0,89 no VS Code, à frente nos 3). Custo e tempo de cada avaliador, todos medidos: Jev US$ 0,33/mês · Haiku 0,92 · Sonnet 18. Os dois ficam como comparação: Haiku = LLM barato, Sonnet = teto |
 | [escopo-2026-12-04.md](escopo-2026-12-04.md) | O cartão de escopo (chamada B) melhora o calibrador? | Pouco, mas entra pelo critério: VS Code AUC 0,826 → 0,835 e faixa "sem ação" 497 → 555 issues com 93% de precisão; TypeScript 0,565 → 0,587 (incerto, sem faixa); Godot igual |
 | [avaliacao-final-2026-12-06.md](avaliacao-final-2026-12-06.md) | O sistema se sustenta nos cinco desenhos da proposta? | No VS Code sim: prospectivo 0,832 (previsões congeladas do job), robustez com deslocamento máximo de 0,10; TypeScript e Godot seguem fracos |
+| [calibrador-2026-12-06.md](calibrador-2026-12-06.md) | A chamada B no calibrador (`cal-2`) muda a fila? | VS Code: AUC 0,825 → 0,835, fila de abertas 340 → 375 em "sem ação" (232 com motivo "fora do escopo"); TypeScript e Godot sem faixa |
 
 Para gerar de novo: `python -m baselines`, `python -m experimentos.q2`, `python -m experimentos.configs`, `python -m experimentos.locais`, `python -m experimentos.claude`, `python -m experimentos.escopo`, `python -m calibrator` e `python -m evaluation`
 (veja o cabeçalho de cada módulo). Os experimentos não mudam o job nem os arquivos do branch `data`.

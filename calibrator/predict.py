@@ -14,22 +14,27 @@ from collector import store
 from . import cuts as cuts_mod, features
 
 # Perguntas ligadas a motivo (contracts/README.md): só estas viram `reason` na fila.
-REASON_OF = {"usage_question": "usage_question", "enough_info": "needs_info"}
+REASON_OF = {"usage_question": "usage_question", "enough_info": "needs_info", "in_scope": "out_of_scope"}
 
 
 def motive_strength(question, answers):
     """Quanto a resposta do Jev aponta para o motivo da pergunta (0 a 1)."""
-    return answers["usage_question"] if question == "usage_question" else 1 - answers["enough_info"]
+    if question == "usage_question":
+        return answers["usage_question"]
+    if question == "in_scope":
+        return 1 - answers["in_scope"]
+    return 1 - answers["enough_info"]
 
 
 def pick_reason(contrib, answers):
     """Pergunta ligada a motivo que mais pesou a favor de "sem ação", desde que a resposta do Jev aponte
     para o motivo (força ≥ 0,5); sem nenhuma assim, a que o Jev considera mais provável. Evita explicar
     uma issue com motivo que a própria resposta contradiz (ex.: "falta informação" com informação de sobra)."""
-    supported = [q for q in REASON_OF if contrib[q] > 0 and motive_strength(q, answers) >= 0.5]
+    usable = [q for q in REASON_OF if q in contrib and answers.get(q) is not None]
+    supported = [q for q in usable if contrib[q] > 0 and motive_strength(q, answers) >= 0.5]
     if supported:
         return max(supported, key=lambda q: contrib[q])
-    return max(REASON_OF, key=lambda q: motive_strength(q, answers))
+    return max(usable, key=lambda q: motive_strength(q, answers))
 
 
 class ArtifactError(ValueError):
@@ -90,6 +95,9 @@ def _pct(x):
 
 
 def evidence(reason, answers):
+    if reason == "out_of_scope":
+        return {"kind": "out_of_scope",
+                "text": f"O Jev estima {_pct(1 - answers['in_scope'])} de chance de o pedido estar fora do escopo do projeto."}
     if reason == "needs_info":
         return {"kind": "needs_info",
                 "text": f"O Jev estima {_pct(1 - answers['enough_info'])} de chance de faltar informação para reproduzir."}
@@ -100,6 +108,8 @@ def evidence(reason, answers):
 def explain(artifact, answers, text=""):
     """Campos do item da fila (queue.schema.json) para uma issue: P, faixa, motivo, contribuições, evidência."""
     x = features.vector(artifact["features"], answers, text)
+    # variável ausente (ex.: issue ainda sem chamada B) entra com a média do treino: contribuição zero
+    x = [m if v is None else v for v, m in zip(x, artifact["scaler"]["mean"])]
     p = proba(artifact, x)
     contrib = contributions(artifact, x)
     b = cuts_mod.band(p, artifact["cuts"])

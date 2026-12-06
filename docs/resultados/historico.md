@@ -22,6 +22,7 @@ Ao abrir um PR que mude um resultado, acrescente uma linha na tabela e uma seç�
 | 04/12 | Retreino do calibrador (`cal-1`) com o backfill | #34 | AUC 0,824 → 0,826 · faixa "sem ação" 92% → **94%** de precisão, recall 50% → 46% · fila: 326 → **257** "sem ação" | AUC 0,529 → 0,565 · sem faixas | AUC 0,613 → 0,613 · Brier 0,223 → 0,241 · sem faixas | Mesmo modelo, dados mais completos; corte mais exigente |
 | 04/12 | Cartão de escopo + chamada B (`in_scope`) no calibrador | #35 | AUC 0,826 → **0,835** · Brier 0,195 → 0,188 · faixa "sem ação" 94% → 93% de precisão, recall 46% → **51%** (497 → 555 issues no teste) | AUC 0,565 → 0,587 · sem faixas | AUC 0,613 → 0,611 · sem faixas | Entra pelo critério; ganho prático só no VS Code. Custo: +US$ 0,68 na medição |
 | 06/12 | Avaliação final: os cinco desenhos (`jev+cal-1`) | #38 | temporal 0,826 · prospectivo **0,832** (349 issues, faixa 89%) · treino em TS/Godot → teste no VS Code 0,77 | temporal 0,556 · prospectivo 0,48 (44 issues) | temporal 0,613 · prospectivo 0,56 (40 issues) | As previsões congeladas do job acertam no VS Code como no histórico; robustez e justiça abaixo |
+| 06/12 | Chamada B no job: calibrador `cal-2` (`cal-1` + `in_scope`) | este | AUC 0,825 → **0,835** · Brier 0,195 → 0,188 · faixa "sem ação" 93,4% → 93,0% de precisão, recall 45,3% → **50,2%** · fila: 340 → **375** "sem ação" | AUC 0,556 → 0,580 · sem faixas | AUC 0,615 → 0,612 · sem faixas | Entra no job; 232 das 375 issues em "sem ação" passam a ter o motivo "fora do escopo" |
 
 ## 03/12 — Calibrador ligado no job
 
@@ -263,4 +264,38 @@ Os cinco desenhos da proposta, medidos com o `cal-1` sobre as 5 respostas da cha
 
 **O que piorou:** nada mudou no job. A AUC temporal do TypeScript aparece como 0,556 (antes 0,565) porque o
 branch `data` ganhou desfechos novos.
+
+## 06/12 — Chamada B no job (`cal-2`)
+
+A chamada B (cartão de escopo + issue → `in_scope`), medida em 04/12, passa a rodar no job diário nos 3 repositórios
+com cartão, e o calibrador ganha a variável `in_scope` (`cal-2`). Os dois treinos abaixo usam os mesmos dados (branch
+`data` de 06/12) e o mesmo corte 60/20/20; só muda a variável. Relatório: [calibrador-2026-12-06.md](calibrador-2026-12-06.md).
+
+| | VS Code | TypeScript | Godot |
+|---|---|---|---|
+| Treino / teste | 5.932 / 1.978 | 278 / 93 | 914 / 305 |
+| AUC no teste (`cal-1` → `cal-2`) | 0,825 → **0,835** | 0,556 → 0,580 | 0,615 → 0,612 |
+| Brier no teste | 0,195 → 0,188 | 0,248 → 0,241 | 0,241 → 0,242 |
+| Faixa "sem ação" no teste | 486 issues · 93,4% de precisão · 45,3% de recall → **542** · 93,0% · **50,2%** | vazia | vazia |
+| Corte da faixa | P ≥ 0,853 → P ≥ 0,844 | sem faixa | sem faixa |
+| Peso de `in_scope` | −0,487 | −0,473 | −0,312 |
+| Fila de abertas (mesmos dados) | 340 → **375** "sem ação" (95 entram, 60 saem) | 0 → 0 | 0 → 0 |
+
+**Leitura:** repete a medição de 04/12 com os dados de hoje. O ganho prático é no VS Code: a faixa pega mais issues
+com quase a mesma precisão. Na fila, 232 das 375 issues em "sem ação" passam a ter o motivo "fora do escopo" (muitas
+sobre o Copilot, que o cartão manda para outro repositório) e 143 "falta informação".
+
+**O que piorou:** a precisão da faixa do VS Code (93,4% → 93,0%) e a AUC e o Brier do Godot (0,615 → 0,612 e 0,241 →
+0,242), dentro do ruído e sem efeito na fila do Godot, que não tem faixa.
+
+**Dados:** as 12.115 respostas da chamada B do histórico vêm do cache da medição de 04/12 (mesmos cartões, hash
+conferido), gravadas como linhas de backfill com a procedência real de cada chamada; não foram refeitas. As 3.177
+abertas dos 3 repositórios receberam a chamada B em 06/12 (4,39 milhões de tokens, ~US$ 0,18, nenhuma falha). As
+linhas que reaproveitam a chamada A não repetem o texto da issue, que fica na linha da A: sem isso, o
+`predictions.jsonl` do VS Code iria de 32 para 65 MB; com isso, foi para 43 MB.
+
+**Escolhas (declaradas):** a medição de 04/12 decidiu a entrada; o retreino de hoje só confirma com dados novos.
+Quando nenhuma resposta do Jev passa de 50%, o motivo mostrado continua sendo o mais provável (como no `cal-1`), então
+algumas issues aparecem como "fora do escopo" com 40% de chance estimada. A avaliação final (`evaluation/`) continua
+medida com as 5 variáveis da chamada A.
 

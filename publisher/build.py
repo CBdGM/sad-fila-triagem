@@ -54,10 +54,16 @@ def compatible(artifact, prediction):
 
 
 def calibrated(artifact, prediction):
-    """Campos do calibrador para o item, ou os de human_review sem P quando não dá para aplicar."""
+    """Campos do calibrador para o item, ou os de human_review sem P quando não dá para aplicar.
+
+    in_scope respondido com outro cartão de escopo (ou ausente) não é usado: a variável entra com a média do treino."""
     if artifact is None or not compatible(artifact, prediction):
         return {"band": "human_review", "p_no_action": None, "reason": None, "evidence": []}
-    return predict.explain(artifact, prediction["answers"], prediction.get("input_text", ""))
+    answers = prediction["answers"]
+    card = artifact["data"].get("scope_card_sha256")
+    if "in_scope" in answers and prediction["versions"].get("scope_card_sha256") != card:
+        answers = {k: v for k, v in answers.items() if k != "in_scope"}
+    return predict.explain(artifact, answers, prediction.get("input_text", ""))
 
 
 def build_items(repo, issues, predictions, artifact=None):

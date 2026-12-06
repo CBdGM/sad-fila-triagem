@@ -1,7 +1,7 @@
 import pytest
 
 from baselines.data import Example
-from calibrator import data as cdata
+from calibrator import VERSION, data as cdata
 from evaluation import cross_repo, prospective, report, robustness
 
 
@@ -125,4 +125,4 @@ def test_entry_cross_repo_com_trained_on():
         and e["repo"] == "b/r"
         and e["trained_on"] == ["a/r"]
     )
-    assert e["model"] == "jev+cal-1"
+    assert e["model"] == f"jev+{VERSION}"
