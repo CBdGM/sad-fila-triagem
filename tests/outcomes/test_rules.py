@@ -12,11 +12,16 @@ def c(cfg=AIRFLOW, *, reason="completed", labels=(), by="maintainer", pr=None):
 
 
 def test_versao():
-    assert RULES_VERSION == "gab-1"
+    assert RULES_VERSION == "gab-2"
 
 
-def test_bot_de_inatividade_com_label_de_motivo_fica_fora():
+def test_bot_de_inatividade_com_label_de_motivo_e_sem_acao():
     assert c(reason="not_planned", labels=["pending-response"], by="github-actions[bot]") == \
+        {"label": "no_action", "reason": "needs_info", "exclusion_reason": None}
+
+
+def test_bot_de_inatividade_sem_label_de_motivo_fica_fora():
+    assert c(reason="not_planned", by="github-actions[bot]") == \
         {"label": "excluded", "reason": None, "exclusion_reason": "stale_bot"}
 
 

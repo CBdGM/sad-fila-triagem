@@ -71,7 +71,7 @@ def test_grava_desfechos_validos_e_classificados(tmp_path):
         ("excluded", "stale[bot]", "stale_bot")
     for o in rows.values():
         store.validate("outcome", o)
-        assert o["rules_version"] == "gab-1" and o["recorded_at"] == "2026-11-21T07:00:00Z"
+        assert o["rules_version"] == "gab-2" and o["recorded_at"] == "2026-11-21T07:00:00Z"
 
 
 def test_falha_no_meio_mantem_lotes_anteriores(tmp_path):
