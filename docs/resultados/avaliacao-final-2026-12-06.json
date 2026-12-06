@@ -1,0 +1,1278 @@
+{
+ "schema_version": 1,
+ "generated_at": "2026-12-06T14:25:33Z",
+ "evaluations": [
+  {
+   "design": "temporal",
+   "repo": "microsoft/vscode",
+   "model": "jev+cal-1",
+   "n": 1990,
+   "auc": 0.826315486406952,
+   "precision_no_action": 0.9358178053830227,
+   "recall_no_action": 0.44885799404170806,
+   "coverage": 0.24271356783919598,
+   "brier": 0.1973136261176246,
+   "reliability": [
+    {
+     "bin_low": 0.1,
+     "bin_high": 0.2,
+     "mean_pred": 0.18159685832073144,
+     "frac_positive": 0.09090909090909091,
+     "n": 11
+    },
+    {
+     "bin_low": 0.2,
+     "bin_high": 0.3,
+     "mean_pred": 0.26112607381002284,
+     "frac_positive": 0.12244897959183673,
+     "n": 98
+    },
+    {
+     "bin_low": 0.3,
+     "bin_high": 0.4,
+     "mean_pred": 0.35308765321631874,
+     "frac_positive": 0.18584070796460178,
+     "n": 226
+    },
+    {
+     "bin_low": 0.4,
+     "bin_high": 0.5,
+     "mean_pred": 0.4514098450666002,
+     "frac_positive": 0.2578125,
+     "n": 256
+    },
+    {
+     "bin_low": 0.5,
+     "bin_high": 0.6,
+     "mean_pred": 0.5488828129738169,
+     "frac_positive": 0.28688524590163933,
+     "n": 244
+    },
+    {
+     "bin_low": 0.6,
+     "bin_high": 0.7,
+     "mean_pred": 0.6544592382511607,
+     "frac_positive": 0.4268292682926829,
+     "n": 246
+    },
+    {
+     "bin_low": 0.7,
+     "bin_high": 0.8,
+     "mean_pred": 0.7495565822936634,
+     "frac_positive": 0.5384615384615384,
+     "n": 260
+    },
+    {
+     "bin_low": 0.8,
+     "bin_high": 0.9,
+     "mean_pred": 0.8530141492951625,
+     "frac_positive": 0.7908496732026143,
+     "n": 306
+    },
+    {
+     "bin_low": 0.9,
+     "bin_high": 1.0,
+     "mean_pred": 0.9384950878719044,
+     "frac_positive": 0.9591836734693877,
+     "n": 343
+    }
+   ],
+   "by_text_length": [
+    {
+     "min_words": 0,
+     "max_words": 50,
+     "n": 465,
+     "precision_no_action": 0.96,
+     "recall_no_action": 0.7397260273972602
+    },
+    {
+     "min_words": 50,
+     "max_words": 150,
+     "n": 567,
+     "precision_no_action": 0.9307692307692308,
+     "recall_no_action": 0.44649446494464945
+    },
+    {
+     "min_words": 150,
+     "max_words": null,
+     "n": 958,
+     "precision_no_action": 0.8984375,
+     "recall_no_action": 0.25900900900900903
+    }
+   ],
+   "calibrator": "cal-1",
+   "target_precision": 0.9,
+   "cuts": {
+    "attention_max": 0.0,
+    "no_action_min": 0.8589652634160574
+   }
+  },
+  {
+   "design": "temporal",
+   "repo": "microsoft/TypeScript",
+   "model": "jev+cal-1",
+   "n": 93,
+   "auc": 0.5555041628122109,
+   "precision_no_action": null,
+   "recall_no_action": 0.0,
+   "coverage": 0.0,
+   "brier": 0.24797200145311507,
+   "reliability": [
+    {
+     "bin_low": 0.2,
+     "bin_high": 0.3,
+     "mean_pred": 0.2700265849972822,
+     "frac_positive": 0.0,
+     "n": 1
+    },
+    {
+     "bin_low": 0.3,
+     "bin_high": 0.4,
+     "mean_pred": 0.3673333566163368,
+     "frac_positive": 0.5384615384615384,
+     "n": 13
+    },
+    {
+     "bin_low": 0.4,
+     "bin_high": 0.5,
+     "mean_pred": 0.44265942892324855,
+     "frac_positive": 0.4444444444444444,
+     "n": 36
+    },
+    {
+     "bin_low": 0.5,
+     "bin_high": 0.6,
+     "mean_pred": 0.5365672855511314,
+     "frac_positive": 0.48,
+     "n": 25
+    },
+    {
+     "bin_low": 0.6,
+     "bin_high": 0.7,
+     "mean_pred": 0.6518639835172415,
+     "frac_positive": 0.5,
+     "n": 8
+    },
+    {
+     "bin_low": 0.7,
+     "bin_high": 0.8,
+     "mean_pred": 0.7492686865398943,
+     "frac_positive": 0.5714285714285714,
+     "n": 7
+    },
+    {
+     "bin_low": 0.8,
+     "bin_high": 0.9,
+     "mean_pred": 0.8211652551755437,
+     "frac_positive": 1.0,
+     "n": 2
+    },
+    {
+     "bin_low": 0.9,
+     "bin_high": 1.0,
+     "mean_pred": 0.9794244889311203,
+     "frac_positive": 1.0,
+     "n": 1
+    }
+   ],
+   "by_text_length": [
+    {
+     "min_words": 0,
+     "max_words": 50,
+     "n": 1,
+     "precision_no_action": null,
+     "recall_no_action": 0.0
+    },
+    {
+     "min_words": 50,
+     "max_words": 150,
+     "n": 10,
+     "precision_no_action": null,
+     "recall_no_action": 0.0
+    },
+    {
+     "min_words": 150,
+     "max_words": null,
+     "n": 82,
+     "precision_no_action": null,
+     "recall_no_action": 0.0
+    }
+   ],
+   "calibrator": "cal-1",
+   "target_precision": 0.9,
+   "cuts": {
+    "attention_max": 0.0,
+    "no_action_min": 1.0
+   }
+  },
+  {
+   "design": "temporal",
+   "repo": "godotengine/godot",
+   "model": "jev+cal-1",
+   "n": 306,
+   "auc": 0.6129832810867295,
+   "precision_no_action": null,
+   "recall_no_action": 0.0,
+   "coverage": 0.0,
+   "brier": 0.2424221104635254,
+   "reliability": [
+    {
+     "bin_low": 0.0,
+     "bin_high": 0.1,
+     "mean_pred": 0.09934587052921036,
+     "frac_positive": 1.0,
+     "n": 1
+    },
+    {
+     "bin_low": 0.1,
+     "bin_high": 0.2,
+     "mean_pred": 0.1665361837499939,
+     "frac_positive": 0.3644067796610169,
+     "n": 118
+    },
+    {
+     "bin_low": 0.2,
+     "bin_high": 0.3,
+     "mean_pred": 0.24300095256235524,
+     "frac_positive": 0.3148148148148148,
+     "n": 108
+    },
+    {
+     "bin_low": 0.3,
+     "bin_high": 0.4,
+     "mean_pred": 0.3519056427145518,
+     "frac_positive": 0.4375,
+     "n": 32
+    },
+    {
+     "bin_low": 0.4,
+     "bin_high": 0.5,
+     "mean_pred": 0.4372048926617305,
+     "frac_positive": 0.7142857142857143,
+     "n": 14
+    },
+    {
+     "bin_low": 0.5,
+     "bin_high": 0.6,
+     "mean_pred": 0.5487203857283406,
+     "frac_positive": 0.9166666666666666,
+     "n": 12
+    },
+    {
+     "bin_low": 0.6,
+     "bin_high": 0.7,
+     "mean_pred": 0.6356471942910682,
+     "frac_positive": 0.875,
+     "n": 8
+    },
+    {
+     "bin_low": 0.7,
+     "bin_high": 0.8,
+     "mean_pred": 0.7647070969443507,
+     "frac_positive": 1.0,
+     "n": 3
+    },
+    {
+     "bin_low": 0.8,
+     "bin_high": 0.9,
+     "mean_pred": 0.8474879685678355,
+     "frac_positive": 0.75,
+     "n": 4
+    },
+    {
+     "bin_low": 0.9,
+     "bin_high": 1.0,
+     "mean_pred": 0.9631577676564911,
+     "frac_positive": 1.0,
+     "n": 6
+    }
+   ],
+   "by_text_length": [
+    {
+     "min_words": 0,
+     "max_words": 50,
+     "n": 11,
+     "precision_no_action": null,
+     "recall_no_action": 0.0
+    },
+    {
+     "min_words": 50,
+     "max_words": 150,
+     "n": 66,
+     "precision_no_action": null,
+     "recall_no_action": 0.0
+    },
+    {
+     "min_words": 150,
+     "max_words": null,
+     "n": 229,
+     "precision_no_action": null,
+     "recall_no_action": 0.0
+    }
+   ],
+   "calibrator": "cal-1",
+   "target_precision": 0.9,
+   "cuts": {
+    "attention_max": 0.0,
+    "no_action_min": 1.0
+   }
+  },
+  {
+   "design": "cross_repo",
+   "repo": "microsoft/TypeScript",
+   "model": "jev+cal-1",
+   "n": 93,
+   "auc": 0.6322849213691027,
+   "precision_no_action": 0.875,
+   "recall_no_action": 0.15217391304347827,
+   "coverage": 0.08602150537634409,
+   "brier": 0.23965978273914632,
+   "reliability": [
+    {
+     "bin_low": 0.2,
+     "bin_high": 0.3,
+     "mean_pred": 0.26938425221900575,
+     "frac_positive": 0.3333333333333333,
+     "n": 3
+    },
+    {
+     "bin_low": 0.3,
+     "bin_high": 0.4,
+     "mean_pred": 0.3670223392616861,
+     "frac_positive": 0.2,
+     "n": 15
+    },
+    {
+     "bin_low": 0.4,
+     "bin_high": 0.5,
+     "mean_pred": 0.44800379087564673,
+     "frac_positive": 0.53125,
+     "n": 32
+    },
+    {
+     "bin_low": 0.5,
+     "bin_high": 0.6,
+     "mean_pred": 0.5379301640484805,
+     "frac_positive": 0.5555555555555556,
+     "n": 18
+    },
+    {
+     "bin_low": 0.6,
+     "bin_high": 0.7,
+     "mean_pred": 0.6593852843927667,
+     "frac_positive": 0.375,
+     "n": 8
+    },
+    {
+     "bin_low": 0.7,
+     "bin_high": 0.8,
+     "mean_pred": 0.764264736850685,
+     "frac_positive": 0.5,
+     "n": 4
+    },
+    {
+     "bin_low": 0.8,
+     "bin_high": 0.9,
+     "mean_pred": 0.8563403693563882,
+     "frac_positive": 0.6666666666666666,
+     "n": 9
+    },
+    {
+     "bin_low": 0.9,
+     "bin_high": 1.0,
+     "mean_pred": 0.9094897610552288,
+     "frac_positive": 1.0,
+     "n": 4
+    }
+   ],
+   "by_text_length": [
+    {
+     "min_words": 0,
+     "max_words": 50,
+     "n": 1,
+     "precision_no_action": null,
+     "recall_no_action": 0.0
+    },
+    {
+     "min_words": 50,
+     "max_words": 150,
+     "n": 10,
+     "precision_no_action": 1.0,
+     "recall_no_action": 0.2
+    },
+    {
+     "min_words": 150,
+     "max_words": null,
+     "n": 82,
+     "precision_no_action": 0.8571428571428571,
+     "recall_no_action": 0.15
+    }
+   ],
+   "calibrator": "cal-1",
+   "target_precision": 0.9,
+   "cuts": {
+    "attention_max": 0.0,
+    "no_action_min": 0.8589652634160574
+   },
+   "trained_on": [
+    "microsoft/vscode"
+   ]
+  },
+  {
+   "design": "cross_repo",
+   "repo": "godotengine/godot",
+   "model": "jev+cal-1",
+   "n": 306,
+   "auc": 0.650992685475444,
+   "precision_no_action": 0.84,
+   "recall_no_action": 0.1590909090909091,
+   "coverage": 0.08169934640522876,
+   "brier": 0.24625825635844767,
+   "reliability": [
+    {
+     "bin_low": 0.1,
+     "bin_high": 0.2,
+     "mean_pred": 0.17329108294065926,
+     "frac_positive": 1.0,
+     "n": 1
+    },
+    {
+     "bin_low": 0.2,
+     "bin_high": 0.3,
+     "mean_pred": 0.2812467413920389,
+     "frac_positive": 0.5,
+     "n": 4
+    },
+    {
+     "bin_low": 0.3,
+     "bin_high": 0.4,
+     "mean_pred": 0.36014638154138345,
+     "frac_positive": 0.36585365853658536,
+     "n": 41
+    },
+    {
+     "bin_low": 0.4,
+     "bin_high": 0.5,
+     "mean_pred": 0.4528655700368648,
+     "frac_positive": 0.2987012987012987,
+     "n": 77
+    },
+    {
+     "bin_low": 0.5,
+     "bin_high": 0.6,
+     "mean_pred": 0.5526962190179814,
+     "frac_positive": 0.328125,
+     "n": 64
+    },
+    {
+     "bin_low": 0.6,
+     "bin_high": 0.7,
+     "mean_pred": 0.6496292328166163,
+     "frac_positive": 0.37777777777777777,
+     "n": 45
+    },
+    {
+     "bin_low": 0.7,
+     "bin_high": 0.8,
+     "mean_pred": 0.7450205322324425,
+     "frac_positive": 0.6363636363636364,
+     "n": 33
+    },
+    {
+     "bin_low": 0.8,
+     "bin_high": 0.9,
+     "mean_pred": 0.8510430330954092,
+     "frac_positive": 0.7083333333333334,
+     "n": 24
+    },
+    {
+     "bin_low": 0.9,
+     "bin_high": 1.0,
+     "mean_pred": 0.9365648573245772,
+     "frac_positive": 0.8823529411764706,
+     "n": 17
+    }
+   ],
+   "by_text_length": [
+    {
+     "min_words": 0,
+     "max_words": 50,
+     "n": 11,
+     "precision_no_action": 1.0,
+     "recall_no_action": 0.625
+    },
+    {
+     "min_words": 50,
+     "max_words": 150,
+     "n": 66,
+     "precision_no_action": 0.75,
+     "recall_no_action": 0.15
+    },
+    {
+     "min_words": 150,
+     "max_words": null,
+     "n": 229,
+     "precision_no_action": 0.8125,
+     "recall_no_action": 0.125
+    }
+   ],
+   "calibrator": "cal-1",
+   "target_precision": 0.9,
+   "cuts": {
+    "attention_max": 0.0,
+    "no_action_min": 0.8589652634160574
+   },
+   "trained_on": [
+    "microsoft/vscode"
+   ]
+  },
+  {
+   "design": "cross_repo",
+   "repo": "microsoft/vscode",
+   "model": "jev+cal-1",
+   "n": 1990,
+   "auc": 0.7720018870955195,
+   "precision_no_action": null,
+   "recall_no_action": 0.0,
+   "coverage": 0.0,
+   "brier": 0.2108196514521154,
+   "reliability": [
+    {
+     "bin_low": 0.1,
+     "bin_high": 0.2,
+     "mean_pred": 0.16550971601243156,
+     "frac_positive": 0.14285714285714285,
+     "n": 7
+    },
+    {
+     "bin_low": 0.2,
+     "bin_high": 0.3,
+     "mean_pred": 0.265759813174388,
+     "frac_positive": 0.373134328358209,
+     "n": 67
+    },
+    {
+     "bin_low": 0.3,
+     "bin_high": 0.4,
+     "mean_pred": 0.3552985440324235,
+     "frac_positive": 0.23636363636363636,
+     "n": 165
+    },
+    {
+     "bin_low": 0.4,
+     "bin_high": 0.5,
+     "mean_pred": 0.44911459517140073,
+     "frac_positive": 0.255050505050505,
+     "n": 396
+    },
+    {
+     "bin_low": 0.5,
+     "bin_high": 0.6,
+     "mean_pred": 0.5492557823898088,
+     "frac_positive": 0.2679738562091503,
+     "n": 306
+    },
+    {
+     "bin_low": 0.6,
+     "bin_high": 0.7,
+     "mean_pred": 0.6498296762550878,
+     "frac_positive": 0.5244299674267101,
+     "n": 307
+    },
+    {
+     "bin_low": 0.7,
+     "bin_high": 0.8,
+     "mean_pred": 0.7494616678937794,
+     "frac_positive": 0.7378048780487805,
+     "n": 328
+    },
+    {
+     "bin_low": 0.8,
+     "bin_high": 0.9,
+     "mean_pred": 0.8545849879797931,
+     "frac_positive": 0.8374384236453202,
+     "n": 203
+    },
+    {
+     "bin_low": 0.9,
+     "bin_high": 1.0,
+     "mean_pred": 0.9318083167633351,
+     "frac_positive": 0.8815165876777251,
+     "n": 211
+    }
+   ],
+   "by_text_length": [
+    {
+     "min_words": 0,
+     "max_words": 50,
+     "n": 465,
+     "precision_no_action": null,
+     "recall_no_action": 0.0
+    },
+    {
+     "min_words": 50,
+     "max_words": 150,
+     "n": 567,
+     "precision_no_action": null,
+     "recall_no_action": 0.0
+    },
+    {
+     "min_words": 150,
+     "max_words": null,
+     "n": 958,
+     "precision_no_action": null,
+     "recall_no_action": 0.0
+    }
+   ],
+   "calibrator": "cal-1",
+   "target_precision": 0.9,
+   "cuts": {
+    "attention_max": 0.0,
+    "no_action_min": 1.0
+   },
+   "trained_on": [
+    "microsoft/TypeScript"
+   ]
+  },
+  {
+   "design": "cross_repo",
+   "repo": "godotengine/godot",
+   "model": "jev+cal-1",
+   "n": 306,
+   "auc": 0.5385754092650645,
+   "precision_no_action": null,
+   "recall_no_action": 0.0,
+   "coverage": 0.0,
+   "brier": 0.2598066966635955,
+   "reliability": [
+    {
+     "bin_low": 0.1,
+     "bin_high": 0.2,
+     "mean_pred": 0.16761655139593268,
+     "frac_positive": 0.5,
+     "n": 2
+    },
+    {
+     "bin_low": 0.2,
+     "bin_high": 0.3,
+     "mean_pred": 0.2574368098560104,
+     "frac_positive": 0.3333333333333333,
+     "n": 15
+    },
+    {
+     "bin_low": 0.3,
+     "bin_high": 0.4,
+     "mean_pred": 0.35512430125279565,
+     "frac_positive": 0.5111111111111111,
+     "n": 45
+    },
+    {
+     "bin_low": 0.4,
+     "bin_high": 0.5,
+     "mean_pred": 0.45831561716318997,
+     "frac_positive": 0.38461538461538464,
+     "n": 78
+    },
+    {
+     "bin_low": 0.5,
+     "bin_high": 0.6,
+     "mean_pred": 0.5504203388665742,
+     "frac_positive": 0.3333333333333333,
+     "n": 72
+    },
+    {
+     "bin_low": 0.6,
+     "bin_high": 0.7,
+     "mean_pred": 0.6389991903088202,
+     "frac_positive": 0.3898305084745763,
+     "n": 59
+    },
+    {
+     "bin_low": 0.7,
+     "bin_high": 0.8,
+     "mean_pred": 0.7415692743633742,
+     "frac_positive": 0.68,
+     "n": 25
+    },
+    {
+     "bin_low": 0.8,
+     "bin_high": 0.9,
+     "mean_pred": 0.8410772890569841,
+     "frac_positive": 0.875,
+     "n": 8
+    },
+    {
+     "bin_low": 0.9,
+     "bin_high": 1.0,
+     "mean_pred": 0.9242366592622071,
+     "frac_positive": 1.0,
+     "n": 2
+    }
+   ],
+   "by_text_length": [
+    {
+     "min_words": 0,
+     "max_words": 50,
+     "n": 11,
+     "precision_no_action": null,
+     "recall_no_action": 0.0
+    },
+    {
+     "min_words": 50,
+     "max_words": 150,
+     "n": 66,
+     "precision_no_action": null,
+     "recall_no_action": 0.0
+    },
+    {
+     "min_words": 150,
+     "max_words": null,
+     "n": 229,
+     "precision_no_action": null,
+     "recall_no_action": 0.0
+    }
+   ],
+   "calibrator": "cal-1",
+   "target_precision": 0.9,
+   "cuts": {
+    "attention_max": 0.0,
+    "no_action_min": 1.0
+   },
+   "trained_on": [
+    "microsoft/TypeScript"
+   ]
+  },
+  {
+   "design": "cross_repo",
+   "repo": "microsoft/vscode",
+   "model": "jev+cal-1",
+   "n": 1990,
+   "auc": 0.7647596024168561,
+   "precision_no_action": null,
+   "recall_no_action": 0.0,
+   "coverage": 0.0,
+   "brier": 0.20084201001794194,
+   "reliability": [
+    {
+     "bin_low": 0.0,
+     "bin_high": 0.1,
+     "mean_pred": 0.09822865714737156,
+     "frac_positive": 0.0,
+     "n": 1
+    },
+    {
+     "bin_low": 0.1,
+     "bin_high": 0.2,
+     "mean_pred": 0.16187363930858334,
+     "frac_positive": 0.19491525423728814,
+     "n": 354
+    },
+    {
+     "bin_low": 0.2,
+     "bin_high": 0.3,
+     "mean_pred": 0.2437101802373943,
+     "frac_positive": 0.3055555555555556,
+     "n": 288
+    },
+    {
+     "bin_low": 0.3,
+     "bin_high": 0.4,
+     "mean_pred": 0.34686474997839284,
+     "frac_positive": 0.34375,
+     "n": 224
+    },
+    {
+     "bin_low": 0.4,
+     "bin_high": 0.5,
+     "mean_pred": 0.44667027278193794,
+     "frac_positive": 0.5412371134020618,
+     "n": 194
+    },
+    {
+     "bin_low": 0.5,
+     "bin_high": 0.6,
+     "mean_pred": 0.5520463170480998,
+     "frac_positive": 0.5714285714285714,
+     "n": 182
+    },
+    {
+     "bin_low": 0.6,
+     "bin_high": 0.7,
+     "mean_pred": 0.6486339107472516,
+     "frac_positive": 0.6123595505617978,
+     "n": 178
+    },
+    {
+     "bin_low": 0.7,
+     "bin_high": 0.8,
+     "mean_pred": 0.7450719469553619,
+     "frac_positive": 0.6814159292035398,
+     "n": 113
+    },
+    {
+     "bin_low": 0.8,
+     "bin_high": 0.9,
+     "mean_pred": 0.8484686128229653,
+     "frac_positive": 0.7641509433962265,
+     "n": 106
+    },
+    {
+     "bin_low": 0.9,
+     "bin_high": 1.0,
+     "mean_pred": 0.9692404914374171,
+     "frac_positive": 0.8485714285714285,
+     "n": 350
+    }
+   ],
+   "by_text_length": [
+    {
+     "min_words": 0,
+     "max_words": 50,
+     "n": 465,
+     "precision_no_action": null,
+     "recall_no_action": 0.0
+    },
+    {
+     "min_words": 50,
+     "max_words": 150,
+     "n": 567,
+     "precision_no_action": null,
+     "recall_no_action": 0.0
+    },
+    {
+     "min_words": 150,
+     "max_words": null,
+     "n": 958,
+     "precision_no_action": null,
+     "recall_no_action": 0.0
+    }
+   ],
+   "calibrator": "cal-1",
+   "target_precision": 0.9,
+   "cuts": {
+    "attention_max": 0.0,
+    "no_action_min": 1.0
+   },
+   "trained_on": [
+    "godotengine/godot"
+   ]
+  },
+  {
+   "design": "cross_repo",
+   "repo": "microsoft/TypeScript",
+   "model": "jev+cal-1",
+   "n": 93,
+   "auc": 0.6221091581868641,
+   "precision_no_action": null,
+   "recall_no_action": 0.0,
+   "coverage": 0.0,
+   "brier": 0.2877297366690676,
+   "reliability": [
+    {
+     "bin_low": 0.1,
+     "bin_high": 0.2,
+     "mean_pred": 0.1609045185851661,
+     "frac_positive": 0.4318181818181818,
+     "n": 44
+    },
+    {
+     "bin_low": 0.2,
+     "bin_high": 0.3,
+     "mean_pred": 0.23222994194230132,
+     "frac_positive": 0.5,
+     "n": 24
+    },
+    {
+     "bin_low": 0.3,
+     "bin_high": 0.4,
+     "mean_pred": 0.34079552362461163,
+     "frac_positive": 0.5,
+     "n": 8
+    },
+    {
+     "bin_low": 0.4,
+     "bin_high": 0.5,
+     "mean_pred": 0.4069097736936161,
+     "frac_positive": 0.0,
+     "n": 1
+    },
+    {
+     "bin_low": 0.5,
+     "bin_high": 0.6,
+     "mean_pred": 0.5452122462653878,
+     "frac_positive": 0.5,
+     "n": 6
+    },
+    {
+     "bin_low": 0.6,
+     "bin_high": 0.7,
+     "mean_pred": 0.6808606721822055,
+     "frac_positive": 1.0,
+     "n": 2
+    },
+    {
+     "bin_low": 0.7,
+     "bin_high": 0.8,
+     "mean_pred": 0.7356925920011829,
+     "frac_positive": 0.5,
+     "n": 4
+    },
+    {
+     "bin_low": 0.8,
+     "bin_high": 0.9,
+     "mean_pred": 0.831444727012505,
+     "frac_positive": 1.0,
+     "n": 3
+    },
+    {
+     "bin_low": 0.9,
+     "bin_high": 1.0,
+     "mean_pred": 0.9993373969084032,
+     "frac_positive": 1.0,
+     "n": 1
+    }
+   ],
+   "by_text_length": [
+    {
+     "min_words": 0,
+     "max_words": 50,
+     "n": 1,
+     "precision_no_action": null,
+     "recall_no_action": 0.0
+    },
+    {
+     "min_words": 50,
+     "max_words": 150,
+     "n": 10,
+     "precision_no_action": null,
+     "recall_no_action": 0.0
+    },
+    {
+     "min_words": 150,
+     "max_words": null,
+     "n": 82,
+     "precision_no_action": null,
+     "recall_no_action": 0.0
+    }
+   ],
+   "calibrator": "cal-1",
+   "target_precision": 0.9,
+   "cuts": {
+    "attention_max": 0.0,
+    "no_action_min": 1.0
+   },
+   "trained_on": [
+    "godotengine/godot"
+   ]
+  },
+  {
+   "design": "prospective",
+   "repo": "microsoft/vscode",
+   "model": "jev+cal-1",
+   "n": 349,
+   "auc": 0.8322255212902356,
+   "precision_no_action": 0.8888888888888888,
+   "recall_no_action": 0.4383561643835616,
+   "coverage": 0.20630372492836677,
+   "brier": 0.2120806978796562,
+   "reliability": [
+    {
+     "bin_low": 0.1,
+     "bin_high": 0.2,
+     "mean_pred": 0.16465,
+     "frac_positive": 0.0,
+     "n": 6
+    },
+    {
+     "bin_low": 0.2,
+     "bin_high": 0.3,
+     "mean_pred": 0.24928235294117648,
+     "frac_positive": 0.0,
+     "n": 17
+    },
+    {
+     "bin_low": 0.3,
+     "bin_high": 0.4,
+     "mean_pred": 0.3478531914893617,
+     "frac_positive": 0.1702127659574468,
+     "n": 47
+    },
+    {
+     "bin_low": 0.4,
+     "bin_high": 0.5,
+     "mean_pred": 0.44667735849056606,
+     "frac_positive": 0.16981132075471697,
+     "n": 53
+    },
+    {
+     "bin_low": 0.5,
+     "bin_high": 0.6,
+     "mean_pred": 0.5594625,
+     "frac_positive": 0.3,
+     "n": 40
+    },
+    {
+     "bin_low": 0.6,
+     "bin_high": 0.7,
+     "mean_pred": 0.6540292682926828,
+     "frac_positive": 0.2926829268292683,
+     "n": 41
+    },
+    {
+     "bin_low": 0.7,
+     "bin_high": 0.8,
+     "mean_pred": 0.7574627906976743,
+     "frac_positive": 0.46511627906976744,
+     "n": 43
+    },
+    {
+     "bin_low": 0.8,
+     "bin_high": 0.9,
+     "mean_pred": 0.8540851851851853,
+     "frac_positive": 0.7407407407407407,
+     "n": 54
+    },
+    {
+     "bin_low": 0.9,
+     "bin_high": 1.0,
+     "mean_pred": 0.93533125,
+     "frac_positive": 0.9375,
+     "n": 48
+    }
+   ],
+   "by_text_length": [
+    {
+     "min_words": 0,
+     "max_words": 50,
+     "n": 67,
+     "precision_no_action": 0.9583333333333334,
+     "recall_no_action": 0.6764705882352942
+    },
+    {
+     "min_words": 50,
+     "max_words": 150,
+     "n": 97,
+     "precision_no_action": 0.9259259259259259,
+     "recall_no_action": 0.5102040816326531
+    },
+    {
+     "min_words": 150,
+     "max_words": null,
+     "n": 185,
+     "precision_no_action": 0.7619047619047619,
+     "recall_no_action": 0.25396825396825395
+    }
+   ],
+   "calibrator": "cal-1",
+   "target_precision": 0.9,
+   "cuts": {
+    "attention_max": 0.0,
+    "no_action_min": 0.8572342660885165
+   }
+  },
+  {
+   "design": "prospective",
+   "repo": "microsoft/TypeScript",
+   "model": "jev+cal-1",
+   "n": 44,
+   "auc": 0.484375,
+   "precision_no_action": null,
+   "recall_no_action": 0.0,
+   "coverage": 0.0,
+   "brier": 0.26425817431818177,
+   "reliability": [
+    {
+     "bin_low": 0.2,
+     "bin_high": 0.3,
+     "mean_pred": 0.2843,
+     "frac_positive": 0.0,
+     "n": 2
+    },
+    {
+     "bin_low": 0.3,
+     "bin_high": 0.4,
+     "mean_pred": 0.3562333333333333,
+     "frac_positive": 0.2222222222222222,
+     "n": 9
+    },
+    {
+     "bin_low": 0.4,
+     "bin_high": 0.5,
+     "mean_pred": 0.45010000000000006,
+     "frac_positive": 0.35714285714285715,
+     "n": 14
+    },
+    {
+     "bin_low": 0.5,
+     "bin_high": 0.6,
+     "mean_pred": 0.5485249999999999,
+     "frac_positive": 0.5,
+     "n": 8
+    },
+    {
+     "bin_low": 0.6,
+     "bin_high": 0.7,
+     "mean_pred": 0.6453,
+     "frac_positive": 0.1,
+     "n": 10
+    },
+    {
+     "bin_low": 0.7,
+     "bin_high": 0.8,
+     "mean_pred": 0.7378,
+     "frac_positive": 0.0,
+     "n": 1
+    }
+   ],
+   "by_text_length": [
+    {
+     "min_words": 0,
+     "max_words": 50,
+     "n": 1,
+     "precision_no_action": null,
+     "recall_no_action": 0.0
+    },
+    {
+     "min_words": 50,
+     "max_words": 150,
+     "n": 10,
+     "precision_no_action": null,
+     "recall_no_action": 0.0
+    },
+    {
+     "min_words": 150,
+     "max_words": null,
+     "n": 33,
+     "precision_no_action": null,
+     "recall_no_action": 0.0
+    }
+   ],
+   "calibrator": "cal-1",
+   "target_precision": 0.9,
+   "cuts": {
+    "attention_max": 0.0,
+    "no_action_min": 1.0
+   }
+  },
+  {
+   "design": "prospective",
+   "repo": "godotengine/godot",
+   "model": "jev+cal-1",
+   "n": 40,
+   "auc": 0.5627705627705628,
+   "precision_no_action": null,
+   "recall_no_action": 0.0,
+   "coverage": 0.0,
+   "brier": 0.14353172600000003,
+   "reliability": [
+    {
+     "bin_low": 0.1,
+     "bin_high": 0.2,
+     "mean_pred": 0.17303125,
+     "frac_positive": 0.1875,
+     "n": 16
+    },
+    {
+     "bin_low": 0.2,
+     "bin_high": 0.3,
+     "mean_pred": 0.24294000000000002,
+     "frac_positive": 0.1,
+     "n": 10
+    },
+    {
+     "bin_low": 0.3,
+     "bin_high": 0.4,
+     "mean_pred": 0.34092500000000003,
+     "frac_positive": 0.0,
+     "n": 8
+    },
+    {
+     "bin_low": 0.4,
+     "bin_high": 0.5,
+     "mean_pred": 0.4577,
+     "frac_positive": 0.3333333333333333,
+     "n": 3
+    },
+    {
+     "bin_low": 0.5,
+     "bin_high": 0.6,
+     "mean_pred": 0.5697,
+     "frac_positive": 0.0,
+     "n": 1
+    },
+    {
+     "bin_low": 0.6,
+     "bin_high": 0.7,
+     "mean_pred": 0.6957,
+     "frac_positive": 1.0,
+     "n": 1
+    },
+    {
+     "bin_low": 0.7,
+     "bin_high": 0.8,
+     "mean_pred": 0.7052,
+     "frac_positive": 1.0,
+     "n": 1
+    }
+   ],
+   "by_text_length": [
+    {
+     "min_words": 0,
+     "max_words": 50,
+     "n": 1,
+     "precision_no_action": null,
+     "recall_no_action": 0.0
+    },
+    {
+     "min_words": 50,
+     "max_words": 150,
+     "n": 13,
+     "precision_no_action": null,
+     "recall_no_action": 0.0
+    },
+    {
+     "min_words": 150,
+     "max_words": null,
+     "n": 26,
+     "precision_no_action": null,
+     "recall_no_action": 0.0
+    }
+   ],
+   "calibrator": "cal-1",
+   "target_precision": 0.9,
+   "cuts": {
+    "attention_max": 0.0,
+    "no_action_min": 1.0
+   }
+  }
+ ],
+ "robustness": [
+  {
+   "repo": "microsoft/vscode",
+   "model": "jev+cal-1",
+   "n": 50,
+   "mean_shift": -0.0032,
+   "max_shift": 0.0993,
+   "band_changed": 0.0,
+   "rewriter": "deepseek-chat"
+  },
+  {
+   "repo": "microsoft/TypeScript",
+   "model": "jev+cal-1",
+   "n": 50,
+   "mean_shift": -0.0057,
+   "max_shift": 0.053,
+   "band_changed": 0.0,
+   "rewriter": "deepseek-chat"
+  },
+  {
+   "repo": "godotengine/godot",
+   "model": "jev+cal-1",
+   "n": 50,
+   "mean_shift": 0.0016,
+   "max_shift": 0.0893,
+   "band_changed": 0.0,
+   "rewriter": "deepseek-chat"
+  }
+ ]
+}
