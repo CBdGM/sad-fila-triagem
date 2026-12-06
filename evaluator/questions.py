@@ -23,3 +23,14 @@ QUESTIONS = {
                               "High: a major feature is broken or results are wrong, no easy workaround",
                               "Critical: crash, data loss, security vulnerability or outage"]},
 }
+
+
+# Chamada B (Fase 4): cartão de escopo do projeto + issue. Versionada à parte da chamada A; mudar o texto
+# exige subir SCOPE_QUESTIONS_VERSION.
+SCOPE_QUESTIONS_VERSION = "b1"
+
+SCOPE_QUESTIONS = {
+    "in_scope": {"type": "noul",
+                 "instructions": "Is what this issue asks for (a fix, a change or a feature) within the scope of "
+                                 "the project described in PROJECT SCOPE above?"},
+}
