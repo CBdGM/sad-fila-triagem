@@ -20,7 +20,8 @@ Ao abrir um PR que mude um resultado, acrescente uma linha na tabela e uma seç�
 | 03/12 | Laya e LLM local (AUC no teste do `cal-1`) | #31 | Jev 0,826 · Laya 0,641 · TF-IDF 0,855 · qwen 14B 0,674 (amostra) | 0,565 · 0,476 · 0,658 · 0,604 | 0,613 · 0,515 · 0,699 · 0,404 (amostra) | Jev supera Laya e LLM local; TF-IDF segue à frente |
 | 04/12 | LLM forte: Claude Haiku 5.5 e Sonnet 5.5 zero-shot (AUC, amostra) | #32 | Jev 0,781 · Haiku 0,790 · Sonnet **0,887** · TF-IDF 0,816 | 0,565 · 0,667 · 0,711 · 0,658 | 0,545 · 0,631 · 0,754 · 0,699 | Jev empata com o Haiku no VS Code, mas o Sonnet fica bem à frente nos 3. Custo US$ 0,07 + US$ 1,34 |
 | 04/12 | Retreino do calibrador (`cal-1`) com o backfill | #34 | AUC 0,824 → 0,826 · faixa "sem ação" 92% → **94%** de precisão, recall 50% → 46% · fila: 326 → **257** "sem ação" | AUC 0,529 → 0,565 · sem faixas | AUC 0,613 → 0,613 · Brier 0,223 → 0,241 · sem faixas | Mesmo modelo, dados mais completos; corte mais exigente |
-| 04/12 | Cartão de escopo + chamada B (`in_scope`) no calibrador | este | AUC 0,826 → **0,835** · Brier 0,195 → 0,188 · faixa "sem ação" 94% → 93% de precisão, recall 46% → **51%** (497 → 555 issues no teste) | AUC 0,565 → 0,587 · sem faixas | AUC 0,613 → 0,611 · sem faixas | Entra pelo critério; ganho prático só no VS Code. Custo: +US$ 0,68 na medição |
+| 04/12 | Cartão de escopo + chamada B (`in_scope`) no calibrador | #35 | AUC 0,826 → **0,835** · Brier 0,195 → 0,188 · faixa "sem ação" 94% → 93% de precisão, recall 46% → **51%** (497 → 555 issues no teste) | AUC 0,565 → 0,587 · sem faixas | AUC 0,613 → 0,611 · sem faixas | Entra pelo critério; ganho prático só no VS Code. Custo: +US$ 0,68 na medição |
+| 06/12 | Avaliação final: os cinco desenhos (`jev+cal-1`) | #38 | temporal 0,826 · prospectivo **0,832** (349 issues, faixa 89%) · treino em TS/Godot → teste no VS Code 0,77 | temporal 0,556 · prospectivo 0,48 (44 issues) | temporal 0,613 · prospectivo 0,56 (40 issues) | As previsões congeladas do job acertam no VS Code como no histórico; robustez e justiça abaixo |
 
 ## 03/12 — Calibrador ligado no job
 
@@ -234,4 +235,32 @@ ligação no job é o card "[Integração] Chamadas B e C no job".
   sem mudar o texto (mesmos sha256 no relatório e no commit `a8986ee` do branch `data`).
 - Limite de 220 palavras pedido ao modelo que redige (Claude Sonnet 5.5), com uma passada para encurtar se passar
   de 300.
+
+## 06/12 — Avaliação final (PR #38)
+
+Os cinco desenhos da proposta, medidos com o `cal-1` sobre as 5 respostas da chamada A. Relatório:
+[avaliacao-final-2026-12-06.md](avaliacao-final-2026-12-06.md) (a tabela por tamanho de texto está no `.json`).
+
+| Desenho | VS Code | TypeScript | Godot |
+|---|---|---|---|
+| Temporal (AUC no teste) | 0,826 | 0,556 | 0,613 |
+| Prospectivo (previsões `daily` congeladas) | **0,832** (0,784–0,873), 349 issues · faixa 89% de precisão | 0,484, 44 issues | 0,563, 40 issues |
+| Entre repositórios (testado aqui, treino nos outros) | 0,772 (TS) · 0,765 (Godot) | 0,63 (VS Code) · 0,62 (Godot) | 0,65 (VS Code) · 0,54 (TS) |
+
+**Leitura:**
+- **Prospectivo:** no VS Code, as previsões feitas pelo job antes de a issue fechar acertam como no histórico
+  (0,832 contra 0,826). A faixa ficou em 89%, um pouco abaixo dos 90%. São ~12 dias de job, que favorecem
+  issues que fecham rápido. TypeScript e Godot têm poucas issues e intervalos largos.
+- **Entre repositórios:** o sinal do Jev transfere razoavelmente, mas o corte não: treinado no VS Code, a faixa
+  acerta 84% a 88% nos outros, abaixo da meta.
+- **Robustez:** reescrever 50 issues por repositório com a DeepSeek (mesmo conteúdo, melhor escrita) mexe pouco
+  na nota: deslocamento médio abaixo de 0,01 e máximo de 0,10 no VS Code, onde nenhuma issue mudou de faixa.
+  No TypeScript e no Godot não há faixa, então "mudou de faixa" não se aplica. Não houve controle (perguntar de
+  novo o texto original), e o teste não cobre uma issue ruim que argumenta a favor de si mesma.
+- **Justiça (VS Code, por tamanho do texto):** quando um relato curto (até 50 palavras) cai em "sem ação",
+  acerta 96% (93% de 50 a 150 palavras, 90% acima de 150). A faixa também pega mais das curtas que fecham sem
+  ação: recall de 74%, contra 45% e 26%.
+
+**O que piorou:** nada mudou no job. A AUC temporal do TypeScript aparece como 0,556 (antes 0,565) porque o
+branch `data` ganhou desfechos novos.
 

@@ -23,7 +23,9 @@ audit/          auditoria diária do branch data (python -m audit)
 baselines/      baselines da Fase 1: heurística e TF-IDF contra o Jev (python -m baselines)
 calibrator/     calibrador: P(sem ação), faixa e motivo (python -m calibrator)
 calibrators/    modelos treinados do calibrador, um JSON por repositório
-docs/resultados/ relatórios gerados (baselines)
+experimentos/   comparações da Fase 1 e o escopo: q2, configs, locais (Laya, qwen), claude, escopo
+evaluation/     avaliação final: os cinco desenhos de teste (python -m evaluation)
+docs/resultados/ relatórios de cada passo e o histórico de resultados (antes → depois)
 site/           site estático da fila e o design system Sinal (copiado pela publicação)
 contracts/      formato de cada arquivo trocado entre as equipes (JSON Schema + exemplos)
 openspec/       requisitos e mudanças no formato do OpenSpec
@@ -32,7 +34,9 @@ openspec/       requisitos e mudanças no formato do OpenSpec
 tests/          testes (sem rede)
 ```
 
-Ainda por vir, conforme as fases: avaliação final.
+Os resultados de cada passo, com o antes e o depois, estão no [índice de resultados](docs/resultados/README.md)
+e no [histórico](docs/resultados/historico.md). Os cartões de escopo de cada repositório (chamada B) ficam no
+branch `data`, em `data/<owner__nome>/scope.md`; a chamada B foi medida, mas ainda não roda no job.
 
 ## Coletor
 
@@ -263,6 +267,11 @@ O texto (título e corpo) de cada issue avaliada é enviado à TypeSafe, a empre
 `/v1/systemone`. Por isso o projeto observa **só repositórios públicos**, cujas issues já são abertas a
 qualquer pessoa, e não envia comentários, nomes de autores nem dados de contas. Credenciais coladas por
 engano no texto das issues são trocadas por `[REDACTED]` antes de gravar (veja "Avaliador (Jev)").
+
+Fora do job, alguns experimentos mandaram o texto de amostras de issues (sempre de repositórios públicos)
+para outros provedores, só para comparação: a Anthropic (Claude, `experimentos/claude.py`: 494 issues; e
+os documentos públicos dos projetos para redigir os cartões de escopo) e a DeepSeek (robustez em
+`evaluation/`: 150 issues reescritas). O job diário só fala com o GitHub e com a TypeSafe.
 
 ## Segredos
 
