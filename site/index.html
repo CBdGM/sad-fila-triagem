@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="pt-BR" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fila de triagem · SAD</title>
+  <meta name="description" content="Fila diária de triagem de issues do GitHub: o Jev responde perguntas sobre cada issue e um calibrador separa o que precisa de ação do que provavelmente fecha sem ação, sempre com o motivo.">
+  <meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f0f1fa" media="(prefers-color-scheme: light)">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/tokens.css">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/components.css">
+  <link rel="stylesheet" href="assets/css/pages.css">
+  <script type="module" src="assets/js/fila.js"></script>
+</head>
+<body class="has-grid is-loading">
+  <a class="skip-link" href="#fila">Pular para a fila</a>
+
+  <header class="topbar">
+    <div class="container topbar__inner">
+      <a class="brand" href="./" data-brand><span class="brand__name">SAD</span><span class="brand__tag">fila de triagem</span></a>
+      <nav class="topbar__nav" aria-label="Seções">
+        <a class="topbar__link" href="#fila" aria-current="page">Fila</a>
+        <a class="topbar__link" href="#metricas">Métricas</a>
+        <a class="topbar__link" href="design-system.html">Design system</a>
+        <a class="topbar__link" href="https://github.com/CBdGM/sad-fila-triagem" rel="noopener">GitHub</a>
+      </nav>
+      <button class="btn btn--ghost btn--icon btn--sm" type="button" data-theme-toggle aria-label="Trocar tema"></button>
+    </div>
+  </header>
+
+  <main id="conteudo">
+    <section class="container hero">
+      <p class="t-label hero__eyebrow" data-reveal><span class="hero__pip" aria-hidden="true"></span>Fila diária · Jev + calibrador</p>
+      <h1 class="t-title hero__title" data-reveal style="--reveal-i:1">Triagem de issues,<br><span class="t-subtle">com o motivo à vista.</span></h1>
+      <p class="t-lead" data-reveal style="--reveal-i:2">
+        Todo dia o job lê as issues abertas de repositórios públicos, o Jev responde perguntas fechadas sobre cada
+        uma e um calibrador estima a chance de ela fechar sem ação. A fila separa o que pede olhar do que
+        provavelmente é ruído, e mostra por quê.
+      </p>
+      <div class="cluster hero__meta" data-reveal style="--reveal-i:3">
+        <span id="fresh" class="fresh">Carregando…</span>
+        <span class="t-meta" id="generated"></span>
+        <span class="chip chip--mono" id="model" title="Versão do Jev">jev</span>
+        <a class="t-meta link" href="queue.json">queue.json</a>
+        <a class="t-meta link" href="metrics.json">metrics.json</a>
+      </div>
+    </section>
+
+    <section class="container stats" aria-label="Resumo da fila">
+      <button class="stat spotlight" id="stat-total" type="button" data-reveal title="Limpar filtros">
+        <span class="stat__head"><span class="t-label">Abertas avaliadas</span></span>
+        <span class="stat__value">—</span>
+        <span class="stat__note">Toque para limpar os filtros</span>
+      </button>
+      <button class="stat stat--attention spotlight" type="button" data-stat="attention" aria-pressed="false" data-reveal style="--reveal-i:1">
+        <span class="stat__head"><span class="band band--attention">Atenção primeiro</span></span>
+        <span class="stat__value">—</span>
+        <span class="stat__note">&nbsp;</span>
+        <span class="stat__bar"><i></i></span>
+      </button>
+      <button class="stat stat--review spotlight" type="button" data-stat="human_review" aria-pressed="false" data-reveal style="--reveal-i:2">
+        <span class="stat__head"><span class="band band--review">Revisão humana</span></span>
+        <span class="stat__value">—</span>
+        <span class="stat__note">&nbsp;</span>
+        <span class="stat__bar"><i></i></span>
+      </button>
+      <button class="stat stat--noaction spotlight" type="button" data-stat="likely_no_action" aria-pressed="false" data-reveal style="--reveal-i:3">
+        <span class="stat__head"><span class="band band--noaction">Provavelmente sem ação</span></span>
+        <span class="stat__value">—</span>
+        <span class="stat__note">&nbsp;</span>
+        <span class="stat__bar"><i></i></span>
+      </button>
+    </section>
+
+    <section class="container" aria-labelledby="spectrum-title">
+      <div class="card marks spectrum-card" data-reveal>
+        <i class="mark mark--tl"></i><i class="mark mark--tr"></i><i class="mark mark--bl"></i><i class="mark mark--br"></i>
+        <div class="split">
+          <div>
+            <h2 class="t-label" id="spectrum-title">Espectro de P(sem ação)</h2>
+            <p class="t-meta" id="spectrum-note">&nbsp;</p>
+          </div>
+          <div class="spectrum__legend">
+            <span class="legend-dot" style="--c:var(--band-attention)">Atenção primeiro</span>
+            <span class="legend-dot" style="--c:var(--band-review)">Revisão humana</span>
+            <span class="legend-dot" style="--c:var(--band-noaction)">Provavelmente sem ação</span>
+          </div>
+        </div>
+        <div class="spectrum">
+          <canvas id="spectrum-canvas" role="img" aria-label="Cada ponto é uma issue, posicionada pela probabilidade de fechar sem ação e colorida pela faixa"></canvas>
+          <div class="spectrum__axis" aria-hidden="true"><span>0 · precisa de ação</span><span>0,25</span><span>0,5</span><span>0,75</span><span>1 · sem ação</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="container section-sm" aria-labelledby="repos-title">
+      <div class="split section-head">
+        <h2 class="t-subheading" id="repos-title">Repositórios</h2>
+        <p class="t-meta">Toque num repositório para filtrar a fila.</p>
+      </div>
+      <div class="grid-auto" id="repos" style="--min:17rem"></div>
+    </section>
+
+    <section class="container section-sm" id="fila" aria-labelledby="fila-title">
+      <div class="split section-head">
+        <h2 class="t-subheading" id="fila-title">A fila</h2>
+        <p class="t-meta" id="status" aria-live="polite">Carregando…</p>
+      </div>
+
+      <div class="toolbar">
+        <label class="command toolbar__search">
+          <span class="visually-hidden">Buscar</span>
+          <span aria-hidden="true" data-icon="search"></span>
+          <input id="f-q" type="search" placeholder="Buscar por título, #número ou label" autocomplete="off" spellcheck="false">
+          <span class="kbd" aria-hidden="true">/</span>
+        </label>
+        <div class="segmented" role="radiogroup" aria-label="Faixa">
+          <input type="radio" name="band" id="band-all" value="all" checked><label for="band-all">Todas <span class="count"></span></label>
+          <input type="radio" name="band" id="band-attention" value="attention"><label for="band-attention">Atenção <span class="count"></span></label>
+          <input type="radio" name="band" id="band-human_review" value="human_review"><label for="band-human_review">Revisão <span class="count"></span></label>
+          <input type="radio" name="band" id="band-likely_no_action" value="likely_no_action"><label for="band-likely_no_action">Sem ação <span class="count"></span></label>
+        </div>
+        <div class="cluster">
+          <label class="visually-hidden" for="f-repo">Repositório</label>
+          <select class="select" id="f-repo"><option value="all">Todos os repositórios</option></select>
+          <label class="visually-hidden" for="f-sev">Severidade</label>
+          <select class="select" id="f-sev">
+            <option value="all">Toda severidade</option>
+            <option value="critical">Crítica</option>
+            <option value="high">Alta</option>
+            <option value="medium">Média</option>
+            <option value="low">Baixa</option>
+          </select>
+          <label class="toggle" title="Issues provavelmente sem ação com severidade alta ou crítica">
+            <input type="checkbox" id="f-risk"> Severidade alta em “sem ação”
+          </label>
+        </div>
+      </div>
+
+      <div class="queue" id="lista">
+        <div class="issue__row"><div class="issue__main"><span class="skeleton" style="height:12px;width:30%"></span><span class="skeleton" style="height:16px;width:70%"></span></div></div>
+        <div class="issue__row"><div class="issue__main"><span class="skeleton" style="height:12px;width:25%"></span><span class="skeleton" style="height:16px;width:55%"></span></div></div>
+        <div class="issue__row"><div class="issue__main"><span class="skeleton" style="height:12px;width:35%"></span><span class="skeleton" style="height:16px;width:62%"></span></div></div>
+      </div>
+      <div class="more"><button class="btn btn--secondary" id="more" type="button" hidden>Mostrar mais</button></div>
+    </section>
+
+    <section class="container section-sm" id="metricas" aria-labelledby="metricas-title">
+      <div class="split section-head">
+        <div>
+          <h2 class="t-subheading" id="metricas-title">Como o calibrador está indo</h2>
+          <p class="t-meta">Teste temporal de cada calibrador publicado, tirado do artefato. A faixa “sem ação” só abre quando a precisão estimada passa de 90%.</p>
+        </div>
+      </div>
+      <div class="stack" id="metricas-lista"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container split">
+      <p>SAD v3 · projeto da disciplina IF1006 (Transformação Digital com IA, CIn-UFPE).</p>
+      <p>Só repositórios públicos. O texto das issues é enviado ao Jev (TypeSafe); <a href="https://github.com/CBdGM/sad-fila-triagem#privacidade" rel="noopener">privacidade</a>.</p>
+    </div>
+  </footer>
+</body>
+</html>
