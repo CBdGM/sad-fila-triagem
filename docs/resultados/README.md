@@ -22,3 +22,5 @@ O [histórico de resultados](historico.md) registra, passo a passo, o antes e o 
 
 Para gerar de novo: `python -m baselines`, `python -m experimentos.q2`, `python -m experimentos.configs`, `python -m experimentos.locais`, `python -m experimentos.claude`, `python -m experimentos.escopo`, `python -m calibrator` e `python -m evaluation`
 (veja o cabeçalho de cada módulo). Os experimentos não mudam o job nem os arquivos do branch `data`.
+O passo a passo, com o commit do branch `data` de cada relatório e as respostas salvas em [`caches/`](caches/), está em
+["Como reproduzir os experimentos"](../../README.md#como-reproduzir-os-experimentos) no README principal.

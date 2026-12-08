@@ -34,9 +34,123 @@ openspec/       requisitos e mudanças no formato do OpenSpec
 tests/          testes (sem rede)
 ```
 
-Os resultados de cada passo, com o antes e o depois, estão no [índice de resultados](docs/resultados/README.md)
-e no [histórico](docs/resultados/historico.md). Os cartões de escopo de cada repositório (chamada B) ficam no
-branch `data`, em `data/<owner__nome>/scope.md`; com eles, o job faz também a chamada B (veja "Avaliador (Jev)").
+Os cartões de escopo de cada repositório (chamada B) ficam no branch `data`, em
+`data/<owner__nome>/scope.md`; com eles, o job faz também a chamada B (veja "Avaliador (Jev)").
+
+## Onde estão os resultados
+
+| O quê | Onde |
+|---|---|
+| A fila do dia | o [site](https://cbdgm.github.io/sad-fila-triagem/), com os dados em [`queue.json`](https://cbdgm.github.io/sad-fila-triagem/queue.json) e as métricas de cada calibrador em [`metrics.json`](https://cbdgm.github.io/sad-fila-triagem/metrics.json) |
+| O histórico de resultados | [`docs/resultados/historico.md`](docs/resultados/historico.md): uma linha por passo (data, PR e o antes → depois nos três repositórios principais) e, embaixo, uma seção curta com as escolhas de cada passo, inclusive as feitas depois de olhar o teste |
+| O relatório de cada passo | [`docs/resultados/`](docs/resultados/), com um índice em [`docs/resultados/README.md`](docs/resultados/README.md) (a pergunta e o resultado principal de cada relatório). Cada relatório tem um `.md` (tabelas e notas) e, na maioria, um `.json` no formato de [`contracts/metrics.schema.json`](contracts/metrics.schema.json) |
+| Os calibradores em uso na fila | [`calibrators/`](calibrators/), um JSON por repositório: pesos, cortes das faixas, período de treino e as métricas do teste |
+| Os dados brutos | o branch [`data`](../../tree/data): `data/<owner__nome>/issues.jsonl`, `outcomes.jsonl` (o gabarito), `predictions.jsonl` (as respostas do Jev), `state.json` e `scope.md`. Cada execução do job que muda algo vira um commit, então dá para voltar aos dados de qualquer dia |
+| As respostas dos LLMs nos experimentos | [`docs/resultados/caches/`](docs/resultados/caches/): as respostas do Laya, do qwen, do Claude e da chamada B usadas nos relatórios de 03 e 04/12, sem o texto das issues, para gerar esses relatórios de novo sem custo |
+| O porquê de cada decisão | [`openspec/specs/`](openspec/specs/) (o sistema como está) e [`openspec/changes/archive/`](openspec/changes/archive/) (proposta, design e tarefas de cada mudança) |
+
+## Como rodar os testes
+
+Precisa de Python 3.11 (a versão do CI) e git; o passo do OpenSpec precisa de Node 22. Os testes não usam rede
+nem chaves.
+
+```bash
+git clone https://github.com/CBdGM/sad-fila-triagem.git
+cd sad-fila-triagem
+python3.11 -m venv .venv
+.venv/bin/pip install -r requirements-dev.txt
+.venv/bin/python -m pytest -q                      # testes (233 em 07/12/2026)
+.venv/bin/python contracts/validate.py             # os exemplos de contracts/ batem com os schemas
+DO_NOT_TRACK=1 npx -y @fission-ai/openspec@2.1.1 validate --all --strict   # specs e changes bem formados
+```
+
+São os mesmos três passos do CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)), que roda em todo PR.
+
+## Como reproduzir os experimentos
+
+Os experimentos leem o branch `data` e não mudam nada nele. Cada relatório foi gerado com os dados de um
+commit desse branch: com o mesmo commit, saem os mesmos números; com os dados mais recentes, os números mudam
+um pouco, porque o histórico cresce todo dia. Crie um worktree para cada commit que quiser usar:
+
+```bash
+git fetch origin data
+git worktree add ../sad-fila-data data                     # os dados mais recentes
+git worktree add --detach ../dados-d29defe d29defe         # os dados de um commit específico
+```
+
+**Cuidado com a saída.** Sem `--out`, `--models-dir` e `--report-dir`, os comandos gravam em `docs/resultados/`
+e em `calibrators/`, e o calibrador sobrescreve os artefatos que a fila usa. Para comparar, grave numa pasta à parte
+(nos exemplos, `../saida`).
+
+### Sem chave e sem custo
+
+Só precisam do branch `data` e do `requirements-dev.txt` (que inclui o scikit-learn). Conferidos em 07/12/2026
+num clone limpo, com os commits da tabela. Cada comando grava numa pasta própria dentro de `../saida`, para um
+não sobrescrever o outro:
+
+| Relatório | Commit do branch `data` | Comando | Resultado da conferência |
+|---|---|---|---|
+| [`baselines-2026-11-24`](docs/resultados/baselines-2026-11-24.md) | `d29defe` | `.venv/bin/python -m baselines --data-dir ../dados-d29defe/data --out ../saida/b24` | JSON idêntico ao publicado, exceto `generated_at` (cerca de 4 min) |
+| [`calibrador-2026-12-03`](docs/resultados/calibrador-2026-12-03.md) (`cal-1`) | `2bfdd00` | `.venv/bin/python -m calibrator --data-dir ../dados-2bfdd00/data --features jev --models-dir ../saida/cal-0312 --report-dir ../saida/cal-0312` | artefatos idênticos aos do commit `2e11839` do `main`, exceto `version` e `trained_at` (veja a nota abaixo) |
+| [`calibrador-2026-12-04`](docs/resultados/calibrador-2026-12-04.md) (`cal-1`) | `ef7e3b8` | `.venv/bin/python -m calibrator --data-dir ../dados-ef7e3b8/data --features jev --models-dir ../saida/cal-0412 --report-dir ../saida/cal-0412` | artefatos idênticos aos do commit `067db84` do `main`, exceto `version` e `trained_at` |
+| [`calibrador-2026-12-06`](docs/resultados/calibrador-2026-12-06.md) (`cal-2`, o da fila) | `0535f95` | `.venv/bin/python -m calibrator --data-dir ../dados-0535f95/data --models-dir ../saida/cal-0612 --report-dir ../saida/cal-0612` | artefatos idênticos aos de [`calibrators/`](calibrators/), exceto `trained_at` |
+| [`avaliacao-final-2026-12-06`](docs/resultados/avaliacao-final-2026-12-06.md) (os quatro desenhos sem rede) | `e62a6ef` | `.venv/bin/python -m evaluation --data-dir ../dados-e62a6ef/data --calibrators-dir ../cal-1 --skip-robustness --out ../saida/ev` | mesmos números; a robustez fica de fora, porque usa rede e chaves |
+
+Para a avaliação final, os calibradores são os `cal-1` da época, tirados do `main` antes do PR #41:
+
+```bash
+mkdir ../cal-1
+for r in microsoft__vscode microsoft__TypeScript godotengine__godot; do
+  git show 79fac8d:calibrators/$r.json > ../cal-1/$r.json
+done
+```
+
+Nota: o código atual escreve `cal-2` como versão do calibrador nos artefatos e relatórios que gera, mesmo com
+`--features jev` ou com os artefatos `cal-1`. Pesos, cortes e métricas não mudam; só esse rótulo.
+
+`.venv/bin/python -m experimentos.configs --data-dir <pasta data> --out ../saida/configs` também roda sem chave
+(cerca de 4 min), mas o relatório de 28/11 não registra o commit do branch `data` usado, então os números podem
+não bater.
+
+### A partir das respostas salvas (sem custo)
+
+As respostas dos LLMs e da chamada B usadas nos relatórios de 03 e 04/12 estão em
+[`docs/resultados/caches/`](docs/resultados/caches/) (sem o texto das issues; veja o README da pasta). Os
+experimentos só perguntam o que falta no cache, então, com elas, saem os mesmos números sem chamar nenhuma API.
+Conferidos em 07/12/2026:
+
+| Relatório | Commit do branch `data` | Comando | Resultado da conferência |
+|---|---|---|---|
+| [`llm-forte-2026-12-04`](docs/resultados/llm-forte-2026-12-04.md) (Jev, TF-IDF, qwen, Claude Haiku e Sonnet) | `ef7e3b8` | `ANTHROPIC_API_KEY=sem-chamadas .venv/bin/python -m experimentos.claude --data-dir ../dados-ef7e3b8/data --cache-dir docs/resultados/caches/locais --models claude-haiku-5-5 claude-sonnet-5-5 --out ../saida/llm` | "494 em cache, 0 a perguntar" nos dois modelos; AUCs, custos e respostas idênticos; mudam só a data e os tempos medidos na hora (treino e previsão do TF-IDF e da regressão) |
+| [`escopo-2026-12-04`](docs/resultados/escopo-2026-12-04.md) | `a8986ee` | `.venv/bin/python -m experimentos.escopo medir --data-dir ../dados-a8986ee/data --cache docs/resultados/caches/escopo-b1.jsonl --out ../saida/escopo` | resultados idênticos; mudam só a data e a frase sobre a origem dos cartões (opção `--cards-note`) |
+
+O `experimentos.claude` precisa do pacote `anthropic` (`.venv/bin/pip install anthropic`) e de
+`ANTHROPIC_API_KEY` definida, porque o SDK exige a variável ao iniciar. Com um valor inválido, como no comando,
+nenhuma chamada paga é possível: se faltasse alguma resposta no cache, o comando falharia em vez de cobrar. Use os
+valores padrão de `--n` e `--local`: outra amostra pediria respostas novas.
+
+O relatório [`baselines-locais-2026-12-03`](docs/resultados/baselines-locais-2026-12-03.md) (Laya e qwen) também
+lê esses caches (`--cache-dir docs/resultados/caches/locais --skip-llm`), mas o `experimentos.locais` carrega o
+modelo do Laya antes de ler o cache, então precisa do pacote `laya==0.4.12` e do modelo `convaiinnovations/laya`
+(do Hugging Face). Esse não foi conferido de novo.
+
+### Com chave (custam dinheiro e não saem idênticos)
+
+Estes não têm respostas salvas: rodar de novo pergunta de novo, custa e pode dar números um pouco diferentes (o
+próprio Jev varia até 0,04 com o mesmo texto). As chaves vão num `.env` na raiz (já ignorado pelo git), nunca no
+código.
+
+| Experimento | Comando | Precisa de |
+|---|---|---|
+| Perguntas `q2` | `.venv/bin/python -m experimentos.q2 --data-dir <pasta data> --cache q2.jsonl --out ../saida/q2` | `TYPESAFE_API_KEY` |
+| Robustez (avaliação final) | `.venv/bin/python -m evaluation --data-dir <pasta data> --calibrators-dir <pasta dos calibradores> --out ../saida/ev-completa` (sem `--skip-robustness`) | `DEEPSEEK_API_KEY` e `TYPESAFE_API_KEY`; mede também os outros quatro desenhos |
+| Cartão de escopo: rascunho | `.venv/bin/python -m experimentos.escopo rascunho --out ../rascunhos` | `.venv/bin/pip install anthropic` e `ANTHROPIC_API_KEY`; baixa os templates e a wiki pelo GitHub. O rascunho só vale depois de revisado; os cartões aprovados já estão no branch `data` (`data/<owner__nome>/scope.md`) |
+| Cartão de escopo: chamada B do zero | `.venv/bin/python -m experimentos.escopo perguntar --data-dir <pasta data> --cache nova-b1.jsonl` | `TYPESAFE_API_KEY`; usa os cartões do branch `data`. Em 04/12, 12.115 issues por cerca de US$ 0,68 |
+| Laya e LLM local do zero | `.venv/bin/python -m experimentos.locais --data-dir <pasta data> --cache-dir novo-cache --out ../saida/locais` | o pacote `laya==0.4.12` (com o modelo `convaiinnovations/laya`) e o [Ollama](https://ollama.com) com `qwen2.5-coder:14b`; roda local, sem custo de API, mas o qwen levou cerca de 6 s por issue num Mac |
+| Claude do zero | `.venv/bin/python -m experimentos.claude --data-dir <pasta data> --cache-dir novo-cache --models claude-haiku-5-5 claude-sonnet-5-5 --out ../saida/llm` | `.venv/bin/pip install anthropic` e `ANTHROPIC_API_KEY`; compara com as respostas do qwen na mesma `--cache-dir` (rode `experimentos.locais` antes). Em 04/12 custou US$ 0,07 (Haiku) + US$ 1,34 (Sonnet) |
+
+O cabeçalho de cada módulo (`.venv/bin/python -m <módulo> -h`) descreve o desenho de cada experimento. Os
+comandos desta última tabela foram conferidos com o `-h` de cada módulo, mas não foram rodados de novo, porque custam.
 
 ## Coletor
 
