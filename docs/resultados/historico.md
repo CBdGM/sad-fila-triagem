@@ -23,6 +23,7 @@ Ao abrir um PR que mude um resultado, acrescente uma linha na tabela e uma seç�
 | 04/12 | Cartão de escopo + chamada B (`in_scope`) no calibrador | #35 | AUC 0,826 → **0,835** · Brier 0,195 → 0,188 · faixa "sem ação" 94% → 93% de precisão, recall 46% → **51%** (497 → 555 issues no teste) | AUC 0,565 → 0,587 · sem faixas | AUC 0,613 → 0,611 · sem faixas | Entra pelo critério; ganho prático só no VS Code. Custo: +US$ 0,68 na medição |
 | 06/12 | Avaliação final: os cinco desenhos (`jev+cal-1`) | #38 | temporal 0,826 · prospectivo **0,832** (349 issues, faixa 89%) · treino em TS/Godot → teste no VS Code 0,77 | temporal 0,556 · prospectivo 0,48 (44 issues) | temporal 0,613 · prospectivo 0,56 (40 issues) | As previsões congeladas do job acertam no VS Code como no histórico; robustez e justiça abaixo |
 | 06/12 | Chamada B no job: calibrador `cal-2` (`cal-1` + `in_scope`) | este | AUC 0,825 → **0,835** · Brier 0,195 → 0,188 · faixa "sem ação" 93,4% → 93,0% de precisão, recall 45,3% → **50,2%** · fila: 340 → **375** "sem ação" | AUC 0,556 → 0,580 · sem faixas | AUC 0,615 → 0,612 · sem faixas | Entra no job; 232 das 375 issues em "sem ação" passam a ter o motivo "fora do escopo" |
+| 08/12 | Jev perguntado de novo (mesmo texto, `jev-1.14.0`, `q1`) | #43 | — | 522 issues, 2 rodadas · diferença média 0,007, máxima 0,07 e 0,09 (99% até 0,04) · calibrador `jev`: AUC 0,566 (respostas gravadas) e 0,579 / 0,589 (novas) | — | O Jev varia pouco com o mesmo texto; custo cerca de US$ 0,03 por rodada |
 
 ## 03/12 — Calibrador ligado no job
 
@@ -298,4 +299,21 @@ linhas que reaproveitam a chamada A não repetem o texto da issue, que fica na l
 Quando nenhuma resposta do Jev passa de 50%, o motivo mostrado continua sendo o mais provável (como no `cal-1`), então
 algumas issues aparecem como "fora do escopo" com 40% de chance estimada. A avaliação final (`evaluation/`) continua
 medida com as 5 variáveis da chamada A.
+
+## 08/12 — Jev perguntado de novo (TypeScript)
+
+Para conferir o próprio Jev, as 525 issues fechadas do `microsoft/TypeScript` com gabarito (branch `data` de
+07/12) foram perguntadas de novo pela chamada A, numa pasta sem as respostas gravadas (passo 7 de "Como reproduzir
+os experimentos" no README), duas vezes. Em cada rodada, 522 responderam (3 foram apagadas ou transferidas), com
+612.010 tokens em cerca de 2 minutos.
+
+- **Variação:** nas 518 issues com o mesmo texto que a resposta gravada, as quatro probabilidades mudaram em média
+  0,007 nas duas rodadas; a maior diferença foi 0,07 e 0,09, e 99% ficaram até 0,04.
+- **Calibrador (`--features jev`, só TypeScript):** AUC 0,579 e 0,589 (Brier 0,245 e 0,244) com as respostas
+  novas de cada rodada; 0,566 (Brier 0,246) com as gravadas. Os conjuntos diferem (treino 305 contra 278): o calibrador só usa respostas do modo
+  `backfill`, e 45 dessas issues só tinham, no branch `data`, a resposta do modo `daily` (dada quando ainda
+  estavam abertas). Nenhuma issue do teste caiu nas faixas, em nenhum caso.
+
+**Escolhas (declaradas):** só o TypeScript foi perguntado de novo, por ser o menor dos três; as respostas novas não
+foram para o branch `data`.
 
