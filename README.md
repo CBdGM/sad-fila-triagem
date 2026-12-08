@@ -68,11 +68,20 @@ São os mesmos três passos do CI ([`.github/workflows/ci.yml`](.github/workflow
 
 ## Como reproduzir os experimentos
 
-Passo a passo para gerar de novo os relatórios de [`docs/resultados/`](docs/resultados/) e comparar com os
-publicados. Os passos 1 a 6 não precisam de chave e não custam nada: foram seguidos ao pé da letra, nesta ordem,
-num clone limpo em 08/12/2026 (macOS, Python 3.11). Os passos 7 e 8 usam APIs pagas; o 7 testa o próprio Jev.
+Há quatro níveis, do mais barato ao mais completo. Todos começam pelo passo 1 e foram seguidos ao pé da letra
+num clone limpo em 08/12/2026 (macOS, Python 3.11):
 
-Como funciona: os experimentos leem o branch `data` (as issues, o gabarito e as respostas do Jev) e não mudam
+| Nível | O que se refaz | O que se reaproveita | Precisa de | Passos |
+|---|---|---|---|---|
+| 1. Reanalisar | baselines, calibradores, avaliação final e comparativos | issues, gabarito e respostas do Jev do branch `data`, e as respostas salvas dos LLMs | nada (sem chave, sem custo); sai igual ao publicado | 1 a 6 |
+| 2. Dados parciais | as respostas do Jev | issues e gabarito do branch `data` | chave do Jev (cerca de US$ 0,03 no TypeScript) | 1 e 7 |
+| 3. Do zero | coleta, gabarito, respostas do Jev, calibrador e baselines | só o código | chave do Jev e login do GitHub (cerca de US$ 0,03 no TypeScript) | 1, 7a e 8 |
+| 4. Outro repositório | tudo, num repositório que o projeto não observa | só o código | o mesmo do nível 3, mais o mapa de rótulos do repositório | 1, 7a e 9 |
+
+Nos níveis 2 a 4 os números saem parecidos com os publicados, não iguais. O passo 10 reúne os outros experimentos
+que usam APIs pagas.
+
+Como funciona o nível 1: os experimentos leem o branch `data` (as issues, o gabarito e as respostas do Jev) e não mudam
 nada nele. Cada relatório foi gerado com os dados de um commit desse branch. Com o mesmo commit, saem os mesmos
 números; com os dados de hoje, os números mudam um pouco, porque o histórico cresce todo dia.
 
@@ -89,7 +98,7 @@ python3.11 -m venv .venv
 .venv/bin/pip install anthropic
 ```
 
-O pacote `anthropic` só é usado no comparativo com o Claude (passos 5 e 8). Todos os comandos dos próximos
+O pacote `anthropic` só é usado no comparativo com o Claude (passos 5 e 10). Todos os comandos dos próximos
 passos rodam de dentro da pasta `sad-fila-triagem`.
 
 ### 2. Baixar os dados de cada relatório
@@ -127,7 +136,7 @@ done
 .venv/bin/python -m calibrator --data-dir ../dados-2bfdd00/data --features jev --models-dir ../saida/cal-0312 --report-dir ../saida/cal-0312
 .venv/bin/python -m calibrator --data-dir ../dados-ef7e3b8/data --features jev --models-dir ../saida/cal-0412 --report-dir ../saida/cal-0412
 .venv/bin/python -m calibrator --data-dir ../dados-0535f95/data --models-dir ../saida/cal-0612 --report-dir ../saida/cal-0612
-# avaliação final: temporal, entre repositórios, prospectiva e justiça (a robustez fica para o passo 8)
+# avaliação final: temporal, entre repositórios, prospectiva e justiça (a robustez fica para o passo 10)
 .venv/bin/python -m evaluation --data-dir ../dados-e62a6ef/data --calibrators-dir ../cal-1 --skip-robustness --out ../saida/ev
 ```
 
@@ -184,7 +193,7 @@ Ficaram de fora dos passos 4 e 5:
   do Laya antes de ler o cache, então precisa do pacote `laya==0.4.12` e do modelo `convaiinnovations/laya` (do
   Hugging Face). Esse não foi conferido de novo.
 
-### 7. Perguntar ao Jev de novo (precisa da chave do Jev)
+### 7. Perguntar ao Jev de novo (nível 2, precisa da chave do Jev)
 
 Os passos 4 a 6 usam as respostas do Jev já gravadas no branch `data`. Para testar o próprio Jev, este passo
 pergunta de novo, compara com as respostas gravadas e treina o calibrador com as respostas novas. Foi seguido
@@ -268,7 +277,114 @@ uns US$ 0,08 e 8 minutos, e o `microsoft/vscode` (cerca de 21.000) uns US$ 1 e 1
 estimativas, não foram rodadas. Para incluir a chamada B (escopo), copie também o `scope.md` do repositório para a
 pasta nova: o avaliador faz a chamada B em toda issue de um repositório que tem cartão.
 
-### 8. Outros experimentos com chave (custam dinheiro e não saem idênticos)
+### 8. Do zero: coletar tudo de novo (nível 3)
+
+Refaz, numa pasta local, o caminho do job diário: baixa as issues do GitHub, monta o gabarito, pergunta ao Jev e
+treina o calibrador. Nada vem do branch `data`. Foi seguido duas vezes em 08/12/2026 no `microsoft/TypeScript`,
+cada uma em cerca de 4 minutos e com 599.645 tokens do Jev (cerca de US$ 0,03). Precisa da chave do Jev e do login do GitHub, como no
+passo 7a.
+
+```bash
+.venv/bin/python -m collector --repo microsoft/TypeScript --data-dir ../zero
+.venv/bin/python -m outcomes --repo microsoft/TypeScript --data-dir ../zero
+.venv/bin/python -m evaluator --mode backfill --repo microsoft/TypeScript --data-dir ../zero
+.venv/bin/python -m calibrator --data-dir ../zero --repo microsoft/TypeScript --features jev --models-dir ../saida/zero --report-dir ../saida/zero
+.venv/bin/python -m baselines --data-dir ../zero --repo microsoft/TypeScript --out ../saida/zero-baselines
+```
+
+| Comando | O que faz | Em 08/12/2026 |
+|---|---|---|
+| `collector` | baixa as abertas mais recentes (até 500) e as fechadas dos últimos 6 meses (`first_run` de [`repos.yaml`](repos.yaml)) e grava `issues.jsonl` e `state.json` | 1.391 issues (891 fechadas), 39 requisições ao GitHub |
+| `outcomes` | busca quem fechou cada issue e se há PR mesclado ligado, e classifica pelas regras do gabarito (`gab-1`); grava `outcomes.jsonl` | 233 sem ação (45,7%), 277 com ação, 381 fora da conta |
+| `evaluator` | faz a chamada A do Jev em cada fechada com gabarito e grava `predictions.jsonl` | 510 respostas, cerca de 2 minutos |
+| `calibrator` | treina a regressão sobre as respostas do Jev e escolhe os cortes das faixas | AUC 0,584 e 0,575 (uma por rodada), Brier 0,243 e 0,246; nenhuma issue do teste nas faixas |
+| `baselines` | compara, nas mesmas issues, com a heurística, o TF-IDF e o Jev com e sem regressão | TF-IDF 0,666 · heurística com pesos 0,660 · Jev + regressão 0,601 e 0,585 · Jev bruto 0,575 nas duas |
+
+Os números não são os publicados, e não devem ser: a janela de 6 meses agora termina hoje, algumas issues foram
+editadas ou apagadas, e o Jev varia um pouco a cada rodada. Para comparar, o calibrador só com o Jev publicado em
+04/12 teve AUC 0,565 no TypeScript.
+
+Para os outros repositórios principais, troque `--repo` (`godotengine/godot`, `microsoft/vscode`). Sem `--repo`,
+o coletor e os desfechos rodam para todos os 7 habilitados em `repos.yaml`. Do zero, só o TypeScript foi testado;
+o VS Code é muito maior (cerca de 21.000 issues com gabarito no branch `data`) e leva bem mais tempo. Para incluir a
+chamada B, copie o `scope.md` do repositório (passo 7) para a pasta antes do `evaluator`.
+
+### 9. Outro repositório (nível 4)
+
+O mesmo caminho do passo 8, num repositório que o projeto não observa. Foi seguido duas vezes em 08/12/2026
+com o `biomejs/biome`, cada uma em cerca de 5 minutos e com 733.815 tokens do Jev (cerca de US$ 0,03).
+
+**a) Escolher o repositório.** Ele precisa usar as issues do GitHub, corrigir por PR ligado à issue (o gabarito
+só reconhece "com ação" por PR mesclado; o `golang/go` ficou de fora por corrigir por commit no Gerrit) e ter
+algumas centenas de issues fechadas nos últimos 6 meses. Para ver os rótulos que ele usa:
+
+```bash
+gh label list --repo biomejs/biome --limit 100
+```
+
+**b) Uma configuração só sua.** Não é preciso mudar o [`repos.yaml`](repos.yaml): crie um arquivo à parte, fora
+do clone, por exemplo `../meus-repos.yaml`:
+
+```yaml
+schema_version: 1
+model: jev-1.14.0
+first_run:
+  open_max: 500
+  closed_months: 6
+
+repos:
+  - repo: biomejs/biome
+    closing_labels:
+      S-Needs repro: needs_info
+      S-Needs response: needs_info
+```
+
+`closing_labels` liga cada rótulo de fechamento sem ação a um motivo (`duplicate`, `needs_info`,
+`usage_question`, `out_of_scope` ou `other`). Uma issue fechada como "not planned" ou "duplicate" conta como sem
+ação mesmo sem rótulo, com motivo `other` ou `duplicate`. Também há `stale_bots` e `stale_labels` (opcionais):
+as contas e os rótulos de fechamento só por inatividade, que ficam fora da conta. O formato está em
+[`contracts/repos.schema.json`](contracts/repos.schema.json), e as regras, na seção [Desfechos](#desfechos-gabarito).
+
+No Biome, a conta `biome-cookie` fecha sozinha, depois de 3 dias, as issues com `S-Needs repro` que não
+receberam reprodução. Ela não foi posta em `stale_bots`: essas issues contam como sem ação por falta de
+informação (`needs_info`), e não como inatividade. Essa foi uma escolha; outro critério muda o gabarito.
+
+**c) Coletar e conferir o gabarito.**
+
+```bash
+.venv/bin/python -m collector --config ../meus-repos.yaml --data-dir ../novo
+.venv/bin/python -m outcomes --config ../meus-repos.yaml --data-dir ../novo
+.venv/bin/python -m outcomes --config ../meus-repos.yaml --data-dir ../novo --audit
+```
+
+O resumo do `outcomes` mostra a porcentagem "sem ação". Abaixo de 15% (o portão da Fase 0), sobram poucos
+exemplos para aprender. No Biome, foram 1.014 issues (720 fechadas): 154 sem ação (24,6%), 473 com ação e 93 fora
+da conta. O `--audit` lista, para as sem ação de motivo `other`, as combinações de estado e rótulos. Se aparecer
+ali um rótulo que indica motivo, ponha-o em `closing_labels`, apague `../novo/biomejs__biome/outcomes.jsonl` e rode
+o `outcomes` de novo: ele só classifica as issues que ainda não têm desfecho.
+
+**d) Jev, calibrador e baselines.**
+
+```bash
+.venv/bin/python -m evaluator --mode backfill --config ../meus-repos.yaml --data-dir ../novo
+.venv/bin/python -m calibrator --config ../meus-repos.yaml --data-dir ../novo --repo biomejs/biome --features jev --models-dir ../saida/novo --report-dir ../saida/novo
+.venv/bin/python -m baselines --data-dir ../novo --repo biomejs/biome --out ../saida/novo-baselines
+```
+
+No Biome, em 08/12 (duas rodadas): 627 respostas do Jev; calibrador com AUC 0,530 e 0,527 e Brier 0,202 e 0,203,
+sem nenhuma issue do teste nas faixas; baselines com TF-IDF 0,709, heurística com pesos 0,706, Jev + regressão 0,567
+e 0,569 e Jev bruto 0,488 e 0,497. A coleta e o gabarito saíram idênticos nas duas rodadas; só os números que
+dependem do Jev mudaram. Ou seja,
+nesse repositório as perguntas do Jev quase não separam o que fecha sem ação do que fecha com ação, e o TF-IDF e a
+heurística vão bem melhor. Essa distância é maior que nos três repositórios principais.
+
+**O que ainda só aceita os três repositórios principais.** A avaliação final (`evaluation`) e os experimentos
+`locais`, `claude`, `q2` e `configs` têm a lista de repositórios fixa no código. O rascunho do cartão de escopo
+(`experimentos.escopo rascunho`) também tem no código as páginas de cada repositório. Para um repositório novo,
+o cartão pode ser escrito à mão, como `scope.md` na pasta do repositório (até 300 palavras: o que o projeto faz e
+o que não aceita).
+
+### 10. Outros experimentos com chave (custam dinheiro e não saem idênticos)
 
 Estes não têm respostas salvas: rodar de novo pergunta de novo, custa e pode dar números um pouco diferentes (o
 próprio Jev varia com o mesmo texto: até 0,04 em 99% das respostas, como mostra o passo 7). Crie um arquivo `.env` na raiz do clone (o git já o ignora) só

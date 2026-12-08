@@ -24,6 +24,7 @@ Ao abrir um PR que mude um resultado, acrescente uma linha na tabela e uma seç�
 | 06/12 | Avaliação final: os cinco desenhos (`jev+cal-1`) | #38 | temporal 0,826 · prospectivo **0,832** (349 issues, faixa 89%) · treino em TS/Godot → teste no VS Code 0,77 | temporal 0,556 · prospectivo 0,48 (44 issues) | temporal 0,613 · prospectivo 0,56 (40 issues) | As previsões congeladas do job acertam no VS Code como no histórico; robustez e justiça abaixo |
 | 06/12 | Chamada B no job: calibrador `cal-2` (`cal-1` + `in_scope`) | este | AUC 0,825 → **0,835** · Brier 0,195 → 0,188 · faixa "sem ação" 93,4% → 93,0% de precisão, recall 45,3% → **50,2%** · fila: 340 → **375** "sem ação" | AUC 0,556 → 0,580 · sem faixas | AUC 0,615 → 0,612 · sem faixas | Entra no job; 232 das 375 issues em "sem ação" passam a ter o motivo "fora do escopo" |
 | 08/12 | Jev perguntado de novo (mesmo texto, `jev-1.14.0`, `q1`) | #43 | — | 522 issues, 2 rodadas · diferença média 0,007, máxima 0,07 e 0,09 (99% até 0,04) · calibrador `jev`: AUC 0,566 (respostas gravadas) e 0,579 / 0,589 (novas) | — | O Jev varia pouco com o mesmo texto; custo cerca de US$ 0,03 por rodada |
+| 08/12 | Do zero (coleta, gabarito, Jev e calibrador `jev` num clone limpo) e num repositório novo (`biomejs/biome`) | #44 | — | do zero: AUC 0,584 / 0,575 (2 rodadas) · baselines TF-IDF 0,666 · Jev + regressão 0,601 / 0,585 | — | Biome: sem ação 24,6% (portão passa) · AUC 0,530 / 0,527 · TF-IDF 0,709 · heurística 0,706 · Jev + regressão 0,567 / 0,569. Fora dos três principais, o Jev quase não separa as classes |
 
 ## 03/12 — Calibrador ligado no job
 
@@ -316,4 +317,22 @@ os experimentos" no README), duas vezes. Em cada rodada, 522 responderam (3 fora
 
 **Escolhas (declaradas):** só o TypeScript foi perguntado de novo, por ser o menor dos três; as respostas novas não
 foram para o branch `data`.
+
+## 08/12 — Do zero e num repositório novo (Biome)
+
+Os passos 8 e 9 de "Como reproduzir os experimentos" no README foram seguidos ao pé da letra, duas vezes, num
+clone limpo, sem usar o branch `data`.
+
+- **Do zero (`microsoft/TypeScript`, janela de 6 meses até 08/12):** 1.391 issues coletadas (891 fechadas); gabarito
+  com 233 sem ação (45,7%), 277 com ação e 381 fora da conta; 510 respostas do Jev (599.645 tokens). Calibrador só
+  com o Jev: AUC 0,584 e 0,575, Brier 0,243 e 0,246, sem faixas. Baselines: TF-IDF 0,666, heurística com pesos 0,660,
+  Jev + regressão 0,601 e 0,585, Jev bruto 0,575. O publicado em 04/12 (mesmo modelo, outra janela) foi 0,565.
+- **Repositório novo (`biomejs/biome`):** 1.014 issues (720 fechadas); 154 sem ação (24,6%), 473 com ação, 93 fora
+  da conta; 627 respostas do Jev (733.815 tokens). Calibrador: AUC 0,530 e 0,527, Brier 0,202 e 0,203, sem faixas.
+  Baselines: TF-IDF 0,709, heurística com pesos 0,706, Jev + regressão 0,567 e 0,569, Jev bruto 0,488 e 0,497.
+
+**Escolhas (declaradas):** no Biome, `closing_labels` = `S-Needs repro` e `S-Needs response` → `needs_info`, e a conta
+`biome-cookie` (que fecha sozinha, após 3 dias, as issues sem reprodução) não foi tratada como bot de inatividade:
+essas issues contam como sem ação por falta de informação. O Biome foi escolhido por ter centenas de issues fechadas
+em 6 meses, corrigir por PR e passar do portão de 15%; foi o primeiro e único repositório novo testado.
 
