@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "repo": "apache/airflow",
-  "cursor_since": "2026-12-09T23:53:48Z",
-  "last_success_at": "2026-12-09T23:53:55Z",
+  "cursor_since": "2026-12-11T02:19:10Z",
+  "last_success_at": "2026-12-11T02:19:16Z",
   "versions": {
     "model": "jev-1.14.0",
     "questions": "q1",
