@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "repo": "elastic/elasticsearch",
-  "cursor_since": "2026-12-11T02:20:12Z",
-  "last_success_at": "2026-12-11T02:20:21Z",
+  "cursor_since": "2026-12-12T02:08:35Z",
+  "last_success_at": "2026-12-12T02:08:44Z",
   "versions": {
     "model": "jev-1.14.0",
     "questions": "q1",
