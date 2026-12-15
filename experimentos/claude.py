@@ -1,25 +1,28 @@
-"""LLM forte da Fase 1: um modelo da Claude API, zero-shot, nas mesmas issues da amostra do LLM local.
+"""LLM forte da Fase 1: um LLM de API, zero-shot, nas mesmas issues da amostra do LLM local.
 
 Completa `experimentos.locais`: mesmo corte do calibrador `cal-1`, mesma amostra fixa do teste (semente 42),
-mesmo pedido (PROMPT) e mesmo corte de texto. Compara, nas issues respondidas pelos dois LLMs, Jev +
-regressão, TF-IDF + regressão, o LLM local (lido do cache de `experimentos.locais`) e o Claude.
+mesmo pedido (PROMPT) e mesmo corte de texto. Compara, nas issues respondidas pelos LLMs, Jev +
+regressão, TF-IDF + regressão, o LLM local (lido do cache de `experimentos.locais`) e os LLMs de API.
 
-Precisa de `anthropic` e da chave ANTHROPIC_API_KEY num .env (nunca no código). Custa dinheiro: o relatório
-mostra os tokens e o custo estimado. Uso:
+A Claude API é o padrão; a DeepSeek entra como opção em `--models` (ex.: `deepseek-chat`). Cada provedor
+lê a própria chave de um .env (nunca no código): ANTHROPIC_API_KEY (Claude) e DEEPSEEK_API_KEY (DeepSeek).
+Custa dinheiro: o relatório mostra os tokens e o custo estimado. Uso:
 
     python -m experimentos.claude --data-dir ../sad-fila-data/data --cache-dir cache-locais \\
-        --env-file ../sad-fila-triagem/.env --out docs/resultados
+        --env-file ../sad-fila-triagem/.env --out docs/resultados --models claude-haiku-5-5 deepseek-chat
 
 As respostas ficam em cache (JSONL em --cache-dir): rodar de novo não paga de novo.
 """
 import argparse
 import json
+import os
 import sys
 import time
 from datetime import datetime, timezone
 from pathlib import Path
 
 import numpy as np
+import requests
 
 from baselines.metrics import evaluate
 from baselines.models import tfidf_lr
@@ -29,7 +32,9 @@ from .locais import (LLM_CHARS, PROMPT, REPOS, answers_matrix, calibrated, llm_s
                      read_cache, run_cached, table)
 
 MODEL = "claude-haiku-5-5"
-PRICE = {"claude-haiku-5-5": (0.10, 0.50), "claude-sonnet-5-5": (2.0, 10.0), "claude-opus-5-5": (4.0, 20.0)}  # US$/MTok
+# US$ por milhão de tokens (entrada, saída). DeepSeek: entrada sem cache; conferir a tabela oficial.
+PRICE = {"claude-haiku-5-5": (0.10, 0.50), "claude-sonnet-5-5": (2.0, 10.0), "claude-opus-5-5": (4.0, 20.0),
+         "deepseek-chat": (0.27, 1.10), "deepseek-reasoner": (0.55, 2.19)}
 # Como desligar o raciocínio estendido em cada modelo (o Opus 5.5 não permite; fica no esforço mínimo).
 THINKING = {"claude-haiku-5-5": {"thinking": {"type": "disabled"}},
             "claude-sonnet-5-5": {"thinking": {"type": "between_tools"}, "output_config": {"effort": "low"}},
@@ -38,6 +43,15 @@ JEV_PRICE = 0.042  # US$ por milhão de tokens (preço do Jev na proposta)
 DAILY_ISSUES = 225  # issues novas por dia nos 7 repositórios do job (first_seen do modo diário, 25/11 a 03/12)
 SCHEMA = {"type": "object", "properties": {"p_no_action": {"type": "number"}},
           "required": ["p_no_action"], "additionalProperties": False}
+
+# Provedores por modelo e nome de exibição. A Claude é o padrão (MODEL); a DeepSeek entra como opção.
+ANTHROPIC_MODELS = {"claude-haiku-5-5", "claude-sonnet-5-5", "claude-opus-5-5"}
+DEEPSEEK_MODELS = {"deepseek-chat", "deepseek-reasoner"}
+DISPLAY = {"claude-haiku-5-5": "Claude Haiku 5.5", "claude-sonnet-5-5": "Claude Sonnet 5.5",
+           "claude-opus-5-5": "Claude Opus 5.5", "deepseek-chat": "DeepSeek Chat (V3)",
+           "deepseek-reasoner": "DeepSeek Reasoner (R1)"}
+DEEPSEEK_BASE_URL = "https://api.deepseek.com"
+DEEPSEEK_TIMEOUT = 300  # o reasoner raciocina antes de responder; segundos por chamada
 
 
 def claude_asker(model):
@@ -55,6 +69,62 @@ def claude_asker(model):
         p = parse_p(text) if r.stop_reason != "refusal" else None
         return {"p_no_action": p, "raw": text[:200], "stop_reason": r.stop_reason,
                 "input_tokens": r.usage.input_tokens, "output_tokens": r.usage.output_tokens}
+    return ask
+
+
+def asker(model):
+    """Pergunta o LLM certo para `model`: Claude (padrão) ou DeepSeek."""
+    if model in ANTHROPIC_MODELS:
+        return claude_asker(model)
+    if model in DEEPSEEK_MODELS:
+        return deepseek_asker(model)
+    raise ValueError(f"modelo {model!r} não suportado (use --models com {sorted(PRICE)})")
+
+
+def _extract_json(text):
+    """JSON devolvido pelo modelo; aceita texto com ruído ao redor (o reasoner pode explicar antes)."""
+    try:
+        return json.loads(text)
+    except (ValueError, TypeError):
+        pass
+    for i, c in enumerate(text):
+        if c == "{":
+            for j in range(len(text), i, -1):
+                if text[j - 1] == "}":
+                    try:
+                        return json.loads(text[i:j])
+                    except ValueError:
+                        break
+    return None
+
+
+def deepseek_asker(model, base_url=None):
+    """Pergunta à DeepSeek (API compatível com OpenAI) a P(sem ação), em JSON."""
+    key = os.getenv("DEEPSEEK_API_KEY")
+    if not key:
+        raise RuntimeError("DEEPSEEK_API_KEY não definida (coloque no .env)")
+    base = (base_url or DEEPSEEK_BASE_URL).rstrip("/")
+    headers = {"Authorization": f"Bearer {key}", "Content-Type": "application/json"}
+
+    def ask(e):
+        body = {"model": model,
+                "messages": [{"role": "user", "content": PROMPT.format(repo=e.repo, text=e.text[:LLM_CHARS])}],
+                "stream": False}
+        if model == "deepseek-chat":  # o reasoner não aceita response_format nem temperature
+            body["response_format"] = {"type": "json_object"}
+            body["temperature"] = 0
+        r = requests.post(f"{base}/chat/completions", headers=headers, json=body, timeout=DEEPSEEK_TIMEOUT)
+        if r.status_code >= 400:
+            raise RuntimeError(f"DeepSeek respondeu {r.status_code}: {r.text[:300]}")
+        data = r.json()
+        msg = data["choices"][0]["message"]
+        text = (msg.get("content") or "").strip()
+        doc = _extract_json(text)
+        p = doc.get("p_no_action") if isinstance(doc, dict) else None
+        p = float(p) if isinstance(p, (int, float)) and 0 <= p <= 1 else None
+        usage = data.get("usage") or {}
+        return {"p_no_action": p, "raw": text[:200], "stop_reason": data["choices"][0].get("finish_reason"),
+                "input_tokens": usage.get("prompt_tokens"), "output_tokens": usage.get("completion_tokens")}
     return ask
 
 
@@ -104,13 +174,13 @@ def local_timings(parts):
             "tfidf_pred_s": tfidf_pred, "regression_train_s": reg_total}
 
 
-def cost_rows(jev, claudes, local_s, laya_s, timings):
-    """Custo e tempo por issue de cada avaliador; só valores medidos (Claude: só os modelos rodados)."""
+def cost_rows(jev, llms, local_s, laya_s, timings):
+    """Custo e tempo por issue de cada avaliador; só valores medidos (LLMs de API: só os modelos rodados)."""
     rows = [("Jev (5 perguntas) + regressão", jev["usd"], f"{jev['seconds']:.2f} s",
              f"{jev['calls']:_} chamadas reais; {jev['tokens']:.0f} tokens por issue × US$ {JEV_PRICE}/M (proposta)")]
-    for m, (c, secs) in claudes.items():
+    for m, (c, secs) in llms.items():
         n = max(c["n"], 1)
-        rows.append((f"Claude {m}", c["usd"] / n, f"{secs:.2f} s",
+        rows.append((DISPLAY[m], c["usd"] / n, f"{secs:.2f} s",
                      f"{n} issues reais; {c['input_tokens'] / n:.0f} + {c['output_tokens'] / n:.0f} tokens por issue"))
     rows += [("LLM local qwen2.5-coder:14b (Mac)", 0.0, f"{local_s:.2f} s", "medido; sem custo de API"),
              ("Laya (Mac)", 0.0, f"{laya_s:.2f} s", "medido; sem custo de API"),
@@ -158,12 +228,13 @@ def compare_repo(parts, n, llms):
 
 
 def report(results, meta):
-    models = ", ".join(f"`{m}`" for m in meta["models"])
-    lines = [f"# LLM forte: Claude API ({meta['date']})", "",
+    models = ", ".join(f"`{DISPLAY.get(m, m)}`" for m in meta["models"])
+    api_names = ", ".join(DISPLAY[m] for m in meta["models"])
+    lines = [f"# LLM forte: API ({meta['date']})", "",
              "Mesma amostra, mesmo pedido e mesmo corte do relatório "
              "[baselines-locais-2026-12-03.md](baselines-locais-2026-12-03.md). Gerado por `python -m experimentos.claude`.",
              "",
-             f"- **Claude:** {models}, zero-shot, resposta em JSON pelo formato estruturado da API, com o mesmo pedido do "
+             f"- **LLMs de API:** {models}, zero-shot, resposta em JSON, com o mesmo pedido do "
              "LLM local." + (" O Opus 5.5 não permite desligar o raciocínio estendido; roda no esforço mínimo (`low`)."
                              if "claude-opus-5-5" in meta["models"] else ""),
              f"- **LLM local:** `{meta['local']}` (respostas do cache do relatório anterior).",
@@ -195,16 +266,17 @@ def report(results, meta):
              "| Jev + regressão | inteiro | as 5 perguntas da chamada A (`q1`) | sim (regressão no treino) |",
              "| Laya + regressão | só os primeiros 512 tokens (limite do modelo) | as mesmas 5 perguntas | sim |",
              "| TF-IDF + regressão | inteiro | nenhuma (palavras e pares de palavras) | sim |",
-             f"| LLM local, Claude Haiku, Claude Sonnet | cortado em {LLM_CHARS:_} caracteres, mais o nome do repositório "
+             f"| LLM local, {api_names} | cortado em {LLM_CHARS:_} caracteres, mais o nome do repositório "
              "| o mesmo pedido: P(fechar sem ação), em JSON | não (zero-shot) |".replace("_", "."), "",
              f"- O corte de {LLM_CHARS:_} caracteres atinge menos de 0,5% das issues (56 de 12.621 no VS Code).".replace("_", "."),
              "- Diferenças de configuração entre os LLMs: o local roda com temperatura 0 e semente fixa (JSON pelo Ollama); "
-             "o Claude 5.5 não aceita mudar a temperatura (fica a padrão) e responde pelo formato estruturado da API. "
-             "Raciocínio estendido desligado nos três (Haiku: `thinking` desligado; Sonnet: `between_tools` com esforço "
-             "`low`, sem ferramentas); as respostas têm ~14 tokens.",
+             "o Claude 5.5 não aceita mudar a temperatura (fica a padrão) e responde pelo formato estruturado da API; o "
+             "DeepSeek Chat responde com `response_format` JSON e temperatura 0, e o Reasoner raciocina antes de responder "
+             "(sem `response_format`). Raciocínio estendido desligado no Claude (Haiku: `thinking` desligado; Sonnet: "
+             "`between_tools` com esforço `low`, sem ferramentas); as respostas têm ~14 tokens.",
              "- Leitura: entre os LLMs a comparação é direta (mesma entrada). Entre o Jev e os LLMs a pergunta é diferente "
              "de propósito: o Jev responde 5 perguntas e a regressão aprende o histórico; os LLMs não têm treino.",
-             "- Risco de vazamento: não dá para garantir que os modelos do Claude não viram essas issues (out–dez/2026) no "
+             "- Risco de vazamento: não dá para garantir que os modelos de API não viram essas issues (out–dez/2026) no "
              "treino; Jev + regressão e TF-IDF não têm esse risco no desenho do teste.", "",
              "## Custo e tempo de processamento", "",
              "Todos medidos: tokens e segundos reais de cada chamada, com preço de tabela. Tempos dos modelos locais "
@@ -224,10 +296,10 @@ def main(argv=None):
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--data-dir", default="data")
     ap.add_argument("--cache-dir", required=True, help="a mesma pasta de cache de experimentos.locais")
-    ap.add_argument("--env-file", default=".env", help="arquivo com ANTHROPIC_API_KEY (padrão: .env)")
+    ap.add_argument("--env-file", default=".env", help="arquivo com ANTHROPIC_API_KEY / DEEPSEEK_API_KEY (padrão: .env)")
     ap.add_argument("--out", default="docs/resultados")
     ap.add_argument("--models", nargs="+", default=[MODEL], choices=list(PRICE),
-                    help=f"modelos da Claude API (padrão: {MODEL})")
+                    help=f"modelos de API: Claude (padrão: {MODEL}) ou DeepSeek")
     ap.add_argument("--local", default="qwen2.5-coder:14b", help="LLM local a comparar (do cache)")
     ap.add_argument("--n", type=int, default=200, help="issues do teste por repositório (a mesma amostra do LLM local)")
     ap.add_argument("--limit", type=int, default=None, help="pergunta só as primeiras N issues (teste rápido)")
@@ -239,26 +311,27 @@ def main(argv=None):
     cache_dir = Path(args.cache_dir)
     parts = {repo: data.split(data.load(args.data_dir, repo)[0]) for repo in REPOS}
     items = [e for p in parts.values() for e in llm_sample(p.test, args.n)][:args.limit]
-    claudes = {}
+    api_llms = {}
     for m in args.models:
-        claudes[m] = run_cached(m, cache_dir / f"claude-{m}.jsonl", items, claude_asker(m))
+        prefix = "claude" if m in ANTHROPIC_MODELS else "deepseek"
+        api_llms[m] = run_cached(DISPLAY[m], cache_dir / f"{prefix}-{m}.jsonl", items, asker(m))
         if args.limit:
-            print(m, json.dumps(cost({k: claudes[m][k] for k in ((e.repo, e.number) for e in items)}, m)),
+            print(DISPLAY[m], json.dumps(cost({k: api_llms[m][k] for k in ((e.repo, e.number) for e in items)}, m)),
                   file=sys.stderr)
     if args.limit:
         return 0
     local = read_cache(cache_dir / f"llm-{args.local.replace(':', '_').replace('/', '_')}.jsonl")
-    llms = {"LLM local (zero-shot)": local, **{f"Claude {m} (zero-shot)": c for m, c in claudes.items()}}
-    results = {repo: compare_repo(p, args.n, llms) for repo, p in parts.items()}
+    compared = {"LLM local (zero-shot)": local, **{f"{DISPLAY[m]} (zero-shot)": c for m, c in api_llms.items()}}
+    results = {repo: compare_repo(p, args.n, compared) for repo, p in parts.items()}
     laya = read_cache(cache_dir / "laya.jsonl")
     timings = local_timings(parts)
     jev = jev_usage(args.data_dir)
     meta = {"date": datetime.now(timezone.utc).strftime("%Y-%m-%d"), "models": args.models, "local": args.local,
             "n": args.n, "jev": jev, "timings": timings,
-            "claude": {m: {**cost(c, m), "seconds": mean_seconds(c),
-                           "invalid": sum(r["p_no_action"] is None for r in c.values())} for m, c in claudes.items()},
+            "llms": {m: {**cost(c, m), "seconds": mean_seconds(c),
+                         "invalid": sum(r["p_no_action"] is None for r in c.values())} for m, c in api_llms.items()},
             "local_min_day": mean_seconds(local) * DAILY_ISSUES / 60}
-    meta["costs"] = cost_rows(jev, {m: (c, c["seconds"]) for m, c in meta["claude"].items()},
+    meta["costs"] = cost_rows(jev, {m: (c, c["seconds"]) for m, c in meta["llms"].items()},
                               mean_seconds(local), mean_seconds(laya), timings)
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
@@ -268,8 +341,8 @@ def main(argv=None):
                                          encoding="utf-8")
     for repo, r in results.items():
         print(f"{repo}: " + " · ".join(f"{m} {v['auc']:.3f}" for m, v in r["rows"].items()), file=sys.stderr)
-    for m, c in meta["claude"].items():
-        print(f"{m}: US$ {c['usd']:.3f}; {c['invalid']} inválidas", file=sys.stderr)
+    for m, c in meta["llms"].items():
+        print(f"{DISPLAY.get(m, m)}: US$ {c['usd']:.3f}; {c['invalid']} inválidas", file=sys.stderr)
     print(f"relatório em {stem}.md", file=sys.stderr)
     return 0
 
