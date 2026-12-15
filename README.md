@@ -26,6 +26,7 @@ calibrators/    modelos treinados do calibrador, um JSON por repositório
 experimentos/   comparações da Fase 1 e o escopo: q2, configs, locais (Laya, qwen), claude, escopo
 evaluation/     avaliação final: os cinco desenhos de teste (python -m evaluation)
 docs/resultados/ relatórios de cada passo e o histórico de resultados (antes → depois)
+docs/entrega/   relatório final e slides da apresentação, em PDF
 site/           site estático da fila e o design system Sinal (copiado pela publicação)
 contracts/      formato de cada arquivo trocado entre as equipes (JSON Schema + exemplos)
 openspec/       requisitos e mudanças no formato do OpenSpec
@@ -36,6 +37,16 @@ tests/          testes (sem rede)
 
 Os cartões de escopo de cada repositório (chamada B) ficam no branch `data`, em
 `data/<owner__nome>/scope.md`; com eles, o job faz também a chamada B (veja "Avaliador (Jev)").
+
+## Relatório e apresentação
+
+| O quê | PDF no repositório | Original (editável) |
+|---|---|---|
+| Relatório final (IF1006, 2026.2) | [`docs/entrega/relatorio-final.pdf`](docs/entrega/relatorio-final.pdf) | [Google Docs](https://docs.google.com/document/d/19Rx9DUmsyGfPTasV9SGJsSyB7Aqb-SE-6mqyIVxtICo/edit) |
+| Slides da apresentação de 07/12/2026 | [`docs/entrega/slides.pdf`](docs/entrega/slides.pdf) | [Google Slides](https://docs.google.com/presentation/d/1VsmECYyNm8_6DY7tE45fGTb3ivbWnLaJFAL48dBs3kY/edit) |
+| Outra versão dos slides (17 slides) | — | [Claude](https://claude.ai/artifact/VUbnxebivqFuaQRZ8BdTXg) |
+
+Os PDFs são cópias de 15/12/2026; se o original mudar depois disso, vale o original.
 
 ## Onde estão os resultados
 
