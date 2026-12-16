@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "repo": "grafana/grafana",
-  "cursor_since": "2026-12-16T04:06:25Z",
-  "last_success_at": "2026-12-16T04:06:32Z",
+  "cursor_since": "2026-12-16T19:17:28Z",
+  "last_success_at": "2026-12-16T19:17:34Z",
   "versions": {
     "model": "jev-1.14.0",
     "questions": "q1",
