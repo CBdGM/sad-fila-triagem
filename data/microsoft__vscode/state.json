@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "repo": "microsoft/vscode",
-  "cursor_since": "2026-12-20T15:01:55Z",
-  "last_success_at": "2026-12-20T15:02:16Z",
+  "cursor_since": "2026-12-21T18:36:45Z",
+  "last_success_at": "2026-12-21T18:37:12Z",
   "versions": {
     "model": "jev-1.14.0",
     "questions": "q1",
