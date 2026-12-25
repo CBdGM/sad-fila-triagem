@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "repo": "kubernetes/kubernetes",
-  "cursor_since": "2026-12-24T16:08:43Z",
-  "last_success_at": "2026-12-24T16:08:48Z",
+  "cursor_since": "2026-12-25T16:14:17Z",
+  "last_success_at": "2026-12-25T16:14:21Z",
   "versions": {
     "model": "jev-1.14.0",
     "questions": "q1",
